@@ -1,0 +1,1578 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-text="page.title"></title>
+<style>
+:root{--ink:#14181B;--sub:#5B6166;--line:#DDE0E2;--page:#F4F5F6;--card:#FFFFFF;--guide:#C2272D;--recommend:#A16207;--focus:#1B5FD1;--hatch:#E6E8EA}
+@media (prefers-color-scheme:dark){:root{--ink:#E8EAEC;--sub:#A3A9AE;--line:#3A3F44;--page:#16191C;--card:#202428;--guide:#FF7A7F;--recommend:#E3B341;--focus:#7FB0FF;--hatch:#2B3034}}
+*{box-sizing:border-box}
+/* 세로 스크롤 막대를 늘 둔다 — 그룹 · 시트 · 편집 칸이 바뀌어 내용 길이가 달라져도 폭이 흔들리지 않게. */
+html{overflow-y:scroll}
+body{margin:0;font:14px/1.5 "NanumGothic","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--page)}
+header{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+header h1{font-size:17px;margin:0}
+.group-bar{display:flex;align-items:flex-end;gap:2px;flex:1 1 auto;min-width:0;align-self:stretch;margin-bottom:-11px;overflow-x:auto}
+.tabs{display:flex;gap:2px}
+.tab{display:flex;align-items:center;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;background:transparent;color:var(--sub)}
+.tab[data-active=true]{background:var(--page);border-color:var(--line);color:var(--ink)}
+.tab-name{font:inherit;font-weight:700;border:0;background:none;color:inherit;padding:8px 14px;cursor:pointer;white-space:nowrap}
+.tab-close{font:inherit;font-size:12px;border:0;background:none;color:var(--sub);padding:4px 8px 4px 0;cursor:pointer}
+.tab-name:focus-visible,.tab-close:focus-visible,.tab-add:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+.tab-add{font:inherit;font-size:18px;line-height:1;border:1px dashed var(--line);border-bottom:0;border-radius:8px 8px 0 0;background:none;color:var(--sub);padding:6px 12px;cursor:pointer}
+.group-add{display:flex;gap:4px;align-items:center;padding:0 4px 6px}
+.group-add[hidden],.tab-add[hidden]{display:none}
+.group-add input{font:inherit;width:120px;border:1px solid var(--line);border-radius:6px;padding:3px 8px;background:var(--card);color:var(--ink)}
+.log-toggle .count{display:inline-block;min-width:18px;margin-left:4px;padding:0 5px;border-radius:999px;background:var(--ink);color:var(--card);font-size:12px;text-align:center}
+:root{--sheet-h:min(45vh,420px)}
+.sheet{position:fixed;inset:auto 0 0 0;margin:0 auto;width:min(100%,calc(1280px + 16px * 2));height:var(--sheet-h);padding:0;border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;background:var(--card);color:var(--ink);box-shadow:0 -8px 24px rgba(0,0,0,.18);overflow:hidden;flex-direction:column}
+.sheet:popover-open{display:flex}
+.sheet-head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:10px 16px;border-bottom:1px solid var(--line)}
+.sheet-head .btn,.log-item .btn{white-space:nowrap;flex:none}
+.sheet-head h2{font-size:15px;margin:0;white-space:nowrap}
+@media (max-width:600px){.sheet-sub{order:3;flex-basis:100%}}
+.sheet-head h2:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.sheet-sub{font-size:12px;color:var(--sub)}
+.log-empty{margin:16px;color:var(--sub);font-size:13px}
+.log-empty[hidden]{display:none}
+.log-list{list-style:none;margin:0;padding:4px 8px 16px;overflow-y:auto;flex:1 1 auto}
+.log-item{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
+.log-go{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font:inherit;font-size:13px;text-align:left;border:0;border-radius:6px;background:none;color:var(--ink);padding:6px 8px;cursor:pointer}
+.log-go:hover{background:var(--page)}
+.log-go:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+/* 지운 그룹 · 색의 줄: 이동만 못 한다. 색은 그대로 쓰므로 흐리게 하지 않고 이름만 보조 글자색. */
+.log-go:disabled{cursor:default}
+.log-go:disabled:hover{background:none}
+.log-go:disabled b{color:var(--sub)}
+.log-go time{color:var(--sub);font-variant-numeric:tabular-nums;font-size:12px}
+.log-swatches{display:inline-flex;align-items:center;gap:6px}
+.log-swatches .sw{width:18px;height:18px;border-radius:4px;border:1px solid rgba(0,0,0,.15)}
+.log-go small{color:var(--sub);font-size:12px}
+.log-group{font-size:12px;color:var(--sub);border:1px solid var(--line);border-radius:999px;padding:0 8px;white-space:nowrap}
+.log-use{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;flex:none}
+@media (max-width:600px){.log-item{flex-wrap:wrap}.log-use{flex-basis:100%}}
+.log-save{display:flex;align-items:center;gap:10px;padding:6px 8px;font-size:12px;color:var(--sub)}
+.log-save::after{content:"";flex:1;border-top:1px dashed var(--line)}
+.log-save b{color:var(--ink)}
+.log-save.reset b{color:var(--guide)}
+body.sheet-open main{padding-bottom:calc(var(--sheet-h) + 24px)}
+body.sheet-open .editor{scroll-margin-bottom:calc(var(--sheet-h) + 16px)}
+.btn.danger{color:var(--guide);border-color:var(--guide)}
+.family-add{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;padding-top:12px;border-top:1px solid var(--line);font-size:13px}
+.family-add input[type=color]{width:34px;height:30px;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+.family-add input[type=text]{font:inherit;border:1px solid var(--line);border-radius:6px;padding:4px 8px;background:var(--card);color:var(--ink)}
+.family-add #seedHex{width:86px}
+.family-add #familyName{flex:1 1 140px;min-width:0}
+.family-add input:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.family-add input[aria-invalid=true]{border-color:var(--guide)}
+.form-error{font-size:12px;flex-basis:100%}
+.form-error:empty{display:none}
+.empty-palette{color:var(--sub);font-size:13px;margin:12px 0}
+.fname-close{font:inherit;font-size:12px;border:0;background:none;color:var(--sub);cursor:pointer;padding:2px 4px}
+.fname-close:focus-visible{outline:3px solid var(--focus)}
+.out-row{align-items:center}
+.export-label{font-weight:700;font-size:13px}
+.export-note{font-size:12px;color:var(--sub)}
+.save-state{font-size:12px;color:var(--sub)}
+.save-state.dirty{color:var(--guide);font-weight:700}
+select{font:inherit;border:1px solid var(--line);border-radius:6px;padding:3px 8px;background:var(--card);color:var(--ink)}
+select:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:4px 14px;cursor:pointer}
+.btn.small{font-size:12px;padding:2px 10px}
+.tools{display:grid;gap:8px;margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--page)}
+.row-gap{flex:1 1 auto}
+.tool-group{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tool-label{font-size:12px;font-weight:700;color:var(--sub);width:44px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+main{max-width:calc(1280px + 16px * 2);margin:0 auto;padding:12px 16px 80px}
+.guide{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 10px}
+@media (max-width:860px){.guide{grid-template-columns:minmax(0,1fr)}}
+.guide section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.guide h2{font-size:13px;margin:0 0 6px;display:flex;gap:8px;align-items:center}
+.guide h2 i{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--card);font-size:12px}
+.guide p{margin:0;color:var(--sub);font-size:13px}
+.guide b{color:var(--ink)}
+.formula{font-size:18px;font-weight:700;margin:2px 0 6px;color:var(--ink);font-variant-numeric:tabular-nums}
+.formula sup{font-size:12px}
+.pairs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pairs span{border:1px solid var(--line);border-radius:999px;padding:1px 10px;font-size:12px;font-variant-numeric:tabular-nums}
+.pairs .line .dash{border:0;border-left:2px dashed var(--guide);border-radius:0;padding:0}
+.pairs .line{border-color:var(--guide);color:var(--guide);font-weight:700}
+.dash{display:inline-block;width:0;height:14px;border-left:2px dashed var(--guide);vertical-align:-2px;margin-right:4px}
+.axes{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:13px;margin-top:2px}
+.axes dt{font-weight:700}
+.axes dd{margin:0;color:var(--sub)}
+.axes .pick dt,.axes .pick dd{color:var(--ink)}
+.axes .pick dd b{background:var(--ink);color:var(--card);border-radius:4px;padding:0 6px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;color:var(--sub);margin:0 0 14px;padding:0 4px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.chip{display:inline-block;width:22px;height:16px;border-radius:4px;background:#8B6BD9;position:relative}
+.chip.selected{outline:2px solid var(--ink);outline-offset:1px}
+.chip.edited::after{content:"";position:absolute;top:2px;right:2px;width:5px;height:5px;border-radius:50%;background:#fff}
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.families{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;min-width:0}
+/* 팔레트: 하나의 그리드. 40 칸 = 한 칸 2.5%, 단계 g 칸의 가운데 = g%. 축 · 띠 · 단계 칸이 같은 열을 쓴다. */
+/* 글자 하한 12px 이라 좁은 화면에선 칸이 글자보다 좁아진다 → 팔레트만 최소 폭을 두고 카드 안에서 가로로 민다. */
+/* 컨테이너 단위(cqw): 고정 이름 폭을 「보이는 스크롤 영역 폭 − 좌우 여백」 으로 묶는다 — 긴 이름도 ✕ 까지 보이는 칸 안에서 줄바꿈. */
+.palette-scroll{overflow-x:auto;padding-bottom:2px;container-type:inline-size}
+/* 열 공유: 축 판과 팔레트 판이 같은 40 칸 · 같은 최소 폭 · 같은 좌우 안쪽 여백을 써서 열이 맞는다. 열을 바꿀 땐 여기 한 곳. */
+.pg-cols{min-width:440px;display:grid;grid-template-columns:repeat(40,minmax(0,1fr));align-items:center;font-variant-numeric:tabular-nums;padding-inline:10px}
+.pg-cols[hidden]{display:none}
+/* 팔레트 바탕: 그리는 쪽이 --pg-bg 와 그 위 글자색(--pg-ink · --pg-sub · --pg-guide · --pg-recommend · --pg-line)을 건다. */
+/* 바탕 칸: 팔레트 줄 범위(grid-row 는 그릴 때)를 덮는 빈 칸. 그리드 좌우 여백 · 아래 여백까지 덮도록 음수 여백. 먼저 놓여 뒤에 깔린다. */
+.pg-cols{padding-bottom:8px}
+.pg-surface-bg{grid-column:1/-1;align-self:stretch;margin:0 -10px -8px;border-radius:8px;background:var(--pg-bg,#FFFFFF)}
+.pg-surface-bg + .pg-name{margin-top:0;padding-top:8px;border-top:0}
+.bg-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:13px}
+.bg-row > b,.family-add > b{min-width:4.5em}
+.bg-row input[type=color]{width:34px;height:28px;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+.bg-row input[type=text]{font:inherit;width:86px;border:1px solid var(--line);border-radius:6px;padding:3px 8px;background:var(--card);color:var(--ink)}
+.bg-row input[aria-invalid=true]{border-color:var(--guide)}
+.bg-row input:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.bg-row [aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.bg-note{font-size:12px;color:var(--sub)}
+.pg-caption{grid-column:1/-1;font-size:12px;font-weight:700;color:var(--sub);margin-bottom:2px}
+.pg-grade,.pg-contrast{font-size:12px;text-align:center;white-space:nowrap;justify-self:center}
+.pg-grade{color:var(--sub);height:18px;line-height:18px}
+.pg-contrast-bg{grid-column:1/-1;height:20px;border-radius:999px;background:var(--line)}
+.pg-contrast{position:relative;color:var(--ink);font-weight:700;line-height:20px}
+.pg-contrast[style*="justify-self:start"]{padding-left:6px}
+.pg-contrast[style*="justify-self:end"]{padding-right:6px}
+.pg-keys{grid-column:1/-1;position:relative;height:16px;margin-bottom:8px;font-size:12px;font-weight:700;color:var(--guide)}
+.pg-keys span{position:absolute;top:0;transform:translateX(-50%)}
+.pg-name{grid-column:1/-1;margin-top:10px;padding-top:8px;border-top:1px solid var(--pg-line,var(--line));color:var(--pg-ink,var(--ink));font-weight:700;font-size:13px;overflow-wrap:anywhere}
+/* 가로로 밀어도 이름 · 캡션은 스크롤 영역 왼쪽 끝에 붙는다(position: sticky — 스크립트 없음). 폭은 보이는 영역 안으로. */
+.pg-stick{position:sticky;left:10px;display:inline-flex;align-items:center;gap:2px;max-width:min(100%,calc(100cqw - 20px))}
+.palette-frame{position:relative}
+/* 이름 줄 방식(data-stick=lane, 주석으로 둠): 그리드 안 이름은 자리만 지키고 숨김, 스크롤 영역 밖 이름 줄이 대신 보인다.
+.palette-frame[data-stick=lane] .palette-scroll .pg-stick{position:static;visibility:hidden}
+.lane-layer{position:absolute;inset:0;pointer-events:none}
+.lane{position:absolute;left:0;right:0;overflow:hidden;pointer-events:auto}
+.lane-track{height:100%}
+.lane .pg-stick{position:static;height:100%}
+.lane.pg-name,.lane.pg-caption{margin:0;padding:0;border:0}
+*/
+.pg-bar{grid-column:1/-1;position:relative;height:22px;margin:4px 0;border-radius:6px;border:1px solid var(--pg-sub,var(--line))}
+/* 바탕과의 대비가 3:1 미만인 셀은 경계가 사라지므로 바탕 위 보조 글자색으로 안쪽 테두리(조작 요소 경계 3:1). */
+.pg-cols .step.low-edge{box-shadow:inset 0 0 0 1px var(--pg-sub,var(--sub))}
+.pg-guide{position:absolute;top:-4px;bottom:-4px;border-left:2px dashed var(--pg-guide,var(--guide));pointer-events:none}
+.pg-guide.recommend{border-left-color:var(--pg-recommend,var(--recommend))}
+.pg-keys .recommend{color:var(--recommend)}
+.pg-cols .fname-close{color:var(--pg-sub,var(--sub))}
+.pg-cols .step[aria-pressed=true]{outline-color:var(--pg-ink,var(--ink))}
+.dash.recommend{border-left-color:var(--recommend)}
+.editor[data-empty=true] > :not(.sel-empty){display:none}
+.sel-empty{display:none;color:var(--sub);font-size:13px;margin:0}
+.editor[data-empty=true] .sel-empty{display:block}
+.step{font:inherit;font-size:12px;font-weight:700;height:30px;margin:0 1px;min-width:0;border:0;border-radius:4px;background:var(--c);color:var(--t);cursor:pointer;padding:0;position:relative}
+.step[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px;z-index:1}
+.step:focus-visible{outline:3px solid var(--focus);outline-offset:1px;z-index:2}
+.step.edited::after{content:"";position:absolute;top:2px;right:2px;width:6px;height:6px;border-radius:50%;background:var(--t)}
+.editor{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.2fr);gap:16px 20px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.editor h2{font-size:15px;margin:0 0 8px}
+.preview{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.preview div{border-radius:8px;padding:8px 10px;font-weight:700;border:1px solid var(--line)}
+.chroma-head{display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:4px}
+.chroma-head label{font-weight:700}
+.chroma-head span{margin-left:auto;color:var(--sub);font-variant-numeric:tabular-nums}
+.strip-wrap{position:relative;height:28px;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+canvas{display:block;width:100%;height:100%}
+/* 기본값 선: 미색. 밝은 단계 띠에서도 보이게 옅은 그림자를 둘레에 둔다. */
+.base-tick{position:absolute;top:0;bottom:0;border-left:2px dashed #FFF8E7;transform:translateX(-1px);pointer-events:none;filter:drop-shadow(0 0 1px rgba(0,0,0,.55))}
+input[type=range]{width:100%;margin:6px 0 0;accent-color:var(--ink)}
+input[type=range]:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.sel-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.sel-head h2{margin:0}
+.mono{font-family:ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+/* hex 표시 = 밑줄 텍스트 버튼(누르면 복사). 편집 칸 머리 · 색 칩 모두 같은 모양. */
+.hex-link{font:inherit;font-family:ui-monospace,Consolas,monospace;font-size:12px;font-weight:700;border:0;background:none;color:var(--ink);padding:0;text-decoration:underline;text-underline-offset:2px;cursor:copy;text-align:left}
+.hex-link:hover{text-decoration-thickness:2px}
+.hex-link:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.sel-head .hex-link{font-size:14px}
+.sel-oklch{font-size:12px;color:var(--sub)}
+.sel-target{margin:2px 0 10px;font-size:12px;color:var(--sub)}
+.compare{display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px 10px;align-items:start;margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--page)}
+.cmp-contrast{display:grid;font-variant-numeric:tabular-nums;line-height:1.3;padding-top:4px}
+.cmp-contrast b{font-size:16px}
+.cmp-contrast small{font-size:12px}
+.cmp-name{font-size:12px;color:var(--sub)}
+.cmp-main{display:grid;gap:6px;min-width:0}
+/* 색 칩: 칩 전체가 「이 색 적용」 단추(위에 깐 투명 단추), hex 만 그 위에 올린 복사 단추. 단추 안에 단추를 넣지 않으려는 모양. */
+.cand{position:relative;display:flex;align-items:center;gap:8px;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:4px 8px 4px 4px;min-width:0}
+.cand[data-applied=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.cand-apply{position:absolute;inset:0;border:0;border-radius:inherit;background:none;padding:0;cursor:pointer}
+.cand-apply:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.cand .hex-link{position:relative;z-index:1;justify-self:start}
+.cand .sw{flex:none;width:28px;height:28px;border-radius:6px;border:1px solid rgba(0,0,0,.15)}
+.cand-text{display:grid;line-height:1.25;min-width:0}
+.cand-text small{font-size:12px;color:var(--sub)}
+.stack{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.stack .cand{flex-direction:column;align-items:stretch;gap:4px;padding:4px}
+.stack .cand .sw{width:100%;height:22px}
+.slot.empty{min-height:62px;border:1px dashed var(--line);border-radius:8px}
+.hex-field{display:flex;gap:6px;align-items:center;min-width:0}
+.hex-field input{width:0}
+.hex-field .btn{white-space:nowrap;flex:none}
+.stack .cand-text .hex-link{max-width:100%;overflow:hidden;text-overflow:clip}
+.hex-field input{flex:1 1 auto;min-width:0;font-size:13px;border:1px solid var(--line);border-radius:6px;padding:4px 8px;background:var(--card);color:var(--ink)}
+.hex-field input:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.hex-field input[aria-invalid=true]{border-color:var(--guide)}
+.hex-error{font-size:12px;min-height:0}
+.hex-error:empty{display:none}
+.cmp-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:flex-end}
+.cmp-note{font-size:12px;color:var(--sub)}
+.divider{display:none}
+.sel-col{min-width:0}
+.editor .compare{margin-top:0}
+.editor[data-empty=true]{display:block}
+@media (max-width:700px){.editor{grid-template-columns:minmax(0,1fr)}}
+/* 적용 샘플: 편집 칸 아래 따로 있는 카드 */
+.sample-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.sample-card[hidden]{display:none}
+.sample-card h2{font-size:15px;margin:0 0 8px}
+.samples{display:grid;gap:8px}
+.sample-row{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;align-items:center}
+.sample-row b{font-size:12px;color:var(--sub)}
+/* 견본 셋을 같은 폭 세 칸으로(좁으면 한 칸). 설정값 줄이 견본마다 같은 자리에 온다. */
+.sample{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 16px}
+.sample .s-empty{grid-column:1/-1;justify-self:start}
+@media (max-width:900px){.sample{grid-template-columns:minmax(0,1fr)}}
+/* 견본 하나 = 견본 + 그 아래 설정값 · APCA 한 줄 */
+.sample-item{display:grid;gap:4px;justify-items:start;min-width:0}
+.sample-meta,.sample-judge{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sample-judge{color:var(--ink)}
+.sample-judge.warn{color:var(--guide)}
+.sample span{font-size:13px;font-weight:700;border-radius:6px;padding:5px 9px}
+.s-text{background:#FFFFFF;border:1px solid var(--line)}
+.s-fill{color:#FFFFFF}
+.s-line{background:#FFFFFF;border:2px solid}
+.s-empty{font-weight:400 !important;color:var(--sub);border:1px dashed var(--line)}
+.info{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:13px;margin:10px 0}
+.info dt{color:var(--sub)}
+.info dd{margin:0;font-variant-numeric:tabular-nums}
+.warn{color:var(--guide);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+textarea{display:block;width:100%;height:240px;font:12px/1.5 ui-monospace,Consolas,monospace;border:0;border-radius:8px;padding:12px 14px;background:#000;color:#FFF;margin-top:10px;resize:vertical}
+textarea[hidden]{display:none}
+textarea:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.out{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:6px 14px;border-radius:999px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media (max-width:600px){.step{font-size:12px;height:26px;margin:0 .5px}.pg-grade,.pg-contrast{font-size:12px}}
+</style>
+</head>
+<body>
+<header>
+  <h1 data-text="page.title"></h1>
+  <nav class="group-bar" data-text-aria-label="group.nav">
+    <div class="tabs" role="tablist" id="tabs" data-text-aria-label="group.nav"></div>
+    <form class="group-add" id="groupForm" hidden>
+      <input id="groupName" type="text" maxlength="20" data-text-placeholder="group.namePlaceholder" data-text-aria-label="group.nameLabel" autocomplete="off">
+      <button class="btn small" type="submit" data-text="group.submit"></button>
+      <button class="btn small" type="button" id="groupCancel" data-text="group.cancel"></button>
+    </form>
+    <button class="tab-add" id="groupAdd" type="button" data-text-aria-label="group.add" data-text-title="group.add">+</button>
+  </nav>
+  <button class="btn small log-toggle" id="logToggle" type="button" aria-expanded="false" aria-controls="logSheet"><span data-text="log.toggle"></span> <b class="count" id="logCount">0</b></button>
+  <button class="btn small danger" id="clearStore" type="button" data-text-title="workspace.clearTitle" data-text="workspace.clear"></button>
+</header>
+<main>
+  <!-- 설명부(2026-12-01 사용자 지시로 화면에서 뺌 — 지우지 않고 주석으로 둔다)
+  <div class="guide">
+    <section aria-labelledby="g1">
+      <h2 id="g1"><i>1</i>단계 숫자 = 흰 바탕 대비</h2>
+      <div class="formula">대비 = 21<sup>단계/100</sup></div>
+      <p>숫자만 보면 흰 바탕 위 대비를 안다. 0 = 흰색, 100 = 검정.</p>
+      <div class="pairs"><span>40 → 3.38</span><span>50 → 4.58</span><span>단계 차 50 → 4.58</span></div>
+    </section>
+    <section aria-labelledby="g2">
+      <h2 id="g2"><i>2</i>빨간 점선 = 기준선</h2>
+      <p>그 점선보다 오른쪽 단계가 기준을 넘는다.</p>
+      <div class="pairs"><span class="line"><span class="dash"></span>3:1 = 단계 36.1</span><span class="line"><span class="dash"></span>4.5:1 = 단계 49.4</span></div>
+      <p style="margin-top:6px">큰 글자 · 아이콘은 <b>40</b> 이상, 본문 글자는 <b>50</b> 이상.</p>
+    </section>
+    <section aria-labelledby="g3">
+      <h2 id="g3"><i>3</i>고르는 것은 채도 하나</h2>
+      <dl class="axes">
+        <dt>명도</dt><dd>단계(대비)가 정한다</dd>
+        <dt>색조</dt><dd>계열이 정한다</dd>
+        <div class="pick" style="display:contents"><dt>채도</dt><dd><b>슬라이더</b>로 고른다 · 회색은 0.03 까지</dd></div>
+      </dl>
+      <p style="margin-top:6px">기본값 = 지금 토큰의 색조 · 채도를 두고 명도만 옮긴 값.</p>
+    </section>
+  </div>
+  -->
+  <div class="legend" data-text-aria-label="legend.label">
+    <span><span class="chip selected"></span><span data-text="legend.selected"></span></span>
+    <span><span class="chip edited"></span><span data-text="legend.edited"></span></span>
+    <span><span class="dash"></span><span data-text="legend.minimum"></span></span>
+    <span><span class="dash recommend"></span><span data-text="legend.recommend"></span></span>
+    <span data-text="legend.ends"></span>
+  </div>
+  <div class="layout">
+    <section class="families" data-text-aria-label="palette.region">
+      <div class="palette-frame"><div class="palette-scroll">
+        <div class="pg-cols" id="families"></div>
+      </div></div>
+      <p class="empty-palette" id="emptyPalette" hidden data-text="palette.empty"></p>
+      <form class="family-add" id="familyForm" data-text-aria-label="newColor.form">
+        <b data-text="newColor.title"></b>
+        <input type="color" id="seedPicker" value="#2E7D6B" data-text-aria-label="newColor.picker">
+        <input type="text" id="seedHex" class="mono" value="#2E7D6B" maxlength="7" data-text-aria-label="newColor.hex" autocomplete="off" spellcheck="false">
+        <input type="text" id="familyName" maxlength="50" data-text-placeholder="newColor.namePlaceholder" data-text-aria-label="newColor.name" autocomplete="off" spellcheck="false">
+        <button class="btn small" type="submit" data-text="newColor.submit"></button>
+        <span class="warn form-error" id="familyError" role="alert"></span>
+      </form>
+      <div class="bg-row" role="group" data-text-aria-label="surface.title">
+        <b data-text="surface.title"></b>
+        <input type="color" id="bgPicker" data-text-aria-label="surface.picker">
+        <input type="text" id="bgHex" class="mono" maxlength="7" data-text-aria-label="surface.hex" autocomplete="off" spellcheck="false">
+        <button class="btn small" type="button" data-bg="#FFFFFF" aria-pressed="false" data-text="surface.white"></button>
+        <button class="btn small" type="button" data-bg="#000000" aria-pressed="false" data-text="surface.black"></button>
+        <button class="btn small" type="button" id="bgFromStep" data-text="surface.fromStep"></button>
+        <span class="bg-note" data-text="surface.note"></span>
+      </div>
+    </section>
+    <aside class="editor" id="editor" data-text-aria-label="editor.region">
+      <p class="sel-empty" data-text="editor.empty"></p>
+      <div class="sel-col">
+      <div class="sel-head">
+        <h2 id="editorTitle" data-text="editor.pickStep"></h2>
+        <button type="button" class="mono hex-link" id="selHex"></button>
+        <span class="sel-oklch" id="selOklch"></span>
+      </div>
+      <p class="sel-target" id="selTarget" aria-live="polite"></p>
+      <div class="chroma-head"><label for="chroma" data-text="editor.chroma"></label><span id="chromaValue"></span></div>
+      <div class="strip-wrap"><canvas id="strip" width="300" height="1" aria-hidden="true"></canvas><span class="base-tick" id="baseMark" data-text-title="editor.baseMark"></span></div>
+      <input type="range" id="chroma" min="0" max="0.3" step="0.001">
+      </div>
+      <div class="compare" role="group" data-text-aria-label="compare.region">
+        <div class="cmp-contrast" id="baseContrast"></div>
+        <div class="cmp-main"><div class="cand base" id="baseChip"></div></div>
+        <div class="cmp-contrast" id="pickContrast"></div>
+        <div class="cmp-main">
+          <div class="stack" id="stack" data-text-aria-label="compare.stack"></div>
+          <div class="hex-field">
+            <input id="hexInput" class="mono" type="text" inputmode="text" maxlength="7" data-text-placeholder="compare.hexPlaceholder" data-text-aria-label="compare.hexLabel" aria-describedby="hexError" autocomplete="off" spellcheck="false">
+            <button type="button" class="btn small" id="hexAdd" data-text="compare.hexSubmit"></button>
+          </div>
+          <span class="hex-error warn" id="hexError" role="alert"></span>
+        </div>
+        <div class="cmp-actions">
+          <span class="cmp-note" data-text="compare.stackNote"></span>
+          <button class="btn small" id="clearPicks" type="button" data-text="compare.clear"></button>
+        </div>
+      </div>
+    </aside>
+    <!-- 적용 샘플: 편집 칸에서 떼어 아래 따로 둔다(단계를 고르기 전에는 숨김) -->
+    <section class="sample-card" id="sampleCard" hidden data-text-aria-label="sample.title">
+      <h2 data-text="sample.title"></h2>
+      <div class="samples">
+        <div class="sample-row"><b data-text="sample.base"></b><div class="sample" id="sampleBase"></div></div>
+        <div class="sample-row"><b data-text="sample.pick"></b><div class="sample" id="samplePick"></div></div>
+      </div>
+    </section>
+  </div>
+  <section class="out" data-text-aria-label="export.region">
+    <div class="row out-row">
+      <label class="export-label" for="exportFormat" data-text="export.label"></label>
+      <select id="exportFormat"><option value="" selected disabled data-text="export.choose"></option><option value="md">md</option><option value="json">json</option></select>
+      <span class="export-note" id="exportNote"></span>
+      <span class="row-gap"></span>
+      <span class="save-state" id="saveState" aria-live="polite"></span>
+      <button class="btn" id="saveWorkspace" type="button" data-text="workspace.save"></button>
+    </div>
+    <textarea id="output" readonly data-text-aria-label="export.output" hidden></textarea>
+  </section>
+</main>
+<section class="sheet" id="logSheet" popover="manual" aria-labelledby="logTitle">
+  <div class="sheet-head">
+    <h2 id="logTitle" tabindex="-1" data-text="log.title"></h2>
+    <span class="sheet-sub" id="logGroup"></span>
+    <span class="row-gap"></span>
+    <button class="btn small danger" id="logReset" type="button" data-text-title="log.resetTitle" data-text="log.reset"></button>
+    <button class="btn small" id="logClose" type="button" data-text="log.close"></button>
+  </div>
+  <p class="log-empty" id="logEmpty" data-text="log.empty"></p>
+  <ol class="log-list" id="logList"></ol>
+</section>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const PRODUCTS = [{"id":"krds-1.1.0","label":"KRDS 1.1.0","families":[{"family":"gray","defaults":[{"grade":5,"C":0.0017,"h":250.4},{"grade":10,"C":0.0035,"h":250.4},{"grade":15,"C":0.0053,"h":250.4},{"grade":20,"C":0.0071,"h":250.4},{"grade":25,"C":0.0093,"h":250.4},{"grade":30,"C":0.0116,"h":250.4},{"grade":35,"C":0.0152,"h":250.4},{"grade":40,"C":0.0188,"h":250.4},{"grade":45,"C":0.0196,"h":250.4},{"grade":50,"C":0.0203,"h":245.6},{"grade":55,"C":0.0193,"h":245.6},{"grade":60,"C":0.0183,"h":250.4},{"grade":65,"C":0.0162,"h":250.4},{"grade":70,"C":0.0141,"h":250.4},{"grade":75,"C":0.0135,"h":250.4},{"grade":80,"C":0.013,"h":250.4},{"grade":85,"C":0.0101,"h":250.4},{"grade":90,"C":0.0072,"h":250.4},{"grade":95,"C":0.0043,"h":250.4}],"tokens":[{"name":"gray-0","grade":0,"hex":"#FFFFFF"},{"name":"gray-5","grade":5,"hex":"#F4F5F6"},{"name":"gray-10","grade":10,"hex":"#E6E8EA"},{"name":"gray-20","grade":20,"hex":"#CDD1D5"},{"name":"gray-30","grade":30,"hex":"#B1B8BE"},{"name":"gray-40","grade":40,"hex":"#8A949E"},{"name":"gray-50","grade":50,"hex":"#6D7882"},{"name":"gray-60","grade":60,"hex":"#58616A"},{"name":"gray-70","grade":70,"hex":"#464C53"},{"name":"gray-80","grade":80,"hex":"#33363D"},{"name":"gray-90","grade":90,"hex":"#1E2124"},{"name":"gray-95","grade":95,"hex":"#131416"},{"name":"gray-100","grade":100,"hex":"#000000"}]},{"family":"primary","defaults":[{"grade":5,"C":0.0173,"h":261.3},{"grade":10,"C":0.0356,"h":262.8},{"grade":15,"C":0.0531,"h":262.8},{"grade":20,"C":0.0706,"h":259.1},{"grade":25,"C":0.0934,"h":259.1},{"grade":30,"C":0.1163,"h":261.7},{"grade":35,"C":0.1468,"h":261.7},{"grade":40,"C":0.1773,"h":261.7},{"grade":45,"C":0.1955,"h":261.7},{"grade":50,"C":0.2137,"h":261.3},{"grade":55,"C":0.2106,"h":261.3},{"grade":60,"C":0.2075,"h":261.8},{"grade":65,"C":0.1812,"h":261.8},{"grade":70,"C":0.155,"h":261.6},{"grade":75,"C":0.1339,"h":261.6},{"grade":80,"C":0.1129,"h":261.4},{"grade":85,"C":0.0939,"h":261.4},{"grade":90,"C":0.0748,"h":260.4},{"grade":95,"C":0.0541,"h":258.3}],"tokens":[{"name":"primary-5","grade":5,"hex":"#ECF2FE"},{"name":"primary-10","grade":10,"hex":"#D8E5FD"},{"name":"primary-20","grade":20,"hex":"#B1CEFB"},{"name":"primary-30","grade":30,"hex":"#86AFF9"},{"name":"primary-40","grade":40,"hex":"#4C87F6"},{"name":"primary-50","grade":50,"hex":"#256EF4"},{"name":"primary-60","grade":60,"hex":"#0B50D0"},{"name":"primary-70","grade":70,"hex":"#083891"},{"name":"primary-80","grade":80,"hex":"#052561"},{"name":"primary-90","grade":90,"hex":"#03163A"},{"name":"primary-95","grade":95,"hex":"#020F27"}]},{"family":"secondary","defaults":[{"grade":5,"C":0.008,"h":253.7},{"grade":10,"C":0.0185,"h":253.7},{"grade":15,"C":0.0255,"h":253.7},{"grade":20,"C":0.0325,"h":251.2},{"grade":25,"C":0.0483,"h":251.2},{"grade":30,"C":0.0642,"h":252.3},{"grade":35,"C":0.0757,"h":252.3},{"grade":40,"C":0.0873,"h":252.3},{"grade":45,"C":0.1048,"h":252.3},{"grade":50,"C":0.1222,"h":253.5},{"grade":55,"C":0.1241,"h":253.5},{"grade":60,"C":0.126,"h":254.5},{"grade":65,"C":0.1191,"h":254.5},{"grade":70,"C":0.1121,"h":255.6},{"grade":75,"C":0.1009,"h":255.6},{"grade":80,"C":0.0896,"h":255.4},{"grade":85,"C":0.0797,"h":255.4},{"grade":90,"C":0.0698,"h":254},{"grade":95,"C":0.0523,"h":251.3}],"tokens":[{"name":"secondary-5","grade":5,"hex":"#EEF2F7"},{"name":"secondary-10","grade":10,"hex":"#D6E0EB"},{"name":"secondary-20","grade":20,"hex":"#BACBDE"},{"name":"secondary-30","grade":30,"hex":"#90B0D5"},{"name":"secondary-40","grade":40,"hex":"#6B96C7"},{"name":"secondary-50","grade":50,"hex":"#346FB2"},{"name":"secondary-60","grade":60,"hex":"#1C589C"},{"name":"secondary-70","grade":70,"hex":"#063A74"},{"name":"secondary-80","grade":80,"hex":"#052B57"},{"name":"secondary-90","grade":90,"hex":"#031F3F"},{"name":"secondary-95","grade":95,"hex":"#02162C"}]},{"family":"point","defaults":[{"grade":5,"C":0.013,"h":18.6},{"grade":10,"C":0.0348,"h":11.2},{"grade":15,"C":0.0539,"h":11.2},{"grade":20,"C":0.073,"h":13.5},{"grade":25,"C":0.0925,"h":13.5},{"grade":30,"C":0.112,"h":15.3},{"grade":35,"C":0.1329,"h":15.3},{"grade":40,"C":0.1538,"h":17.7},{"grade":45,"C":0.1714,"h":17.7},{"grade":50,"C":0.1889,"h":20.7},{"grade":55,"C":0.1763,"h":20.7},{"grade":60,"C":0.1637,"h":21.2},{"grade":65,"C":0.1442,"h":21.2},{"grade":70,"C":0.1247,"h":21.1},{"grade":75,"C":0.1082,"h":21.1},{"grade":80,"C":0.0917,"h":20.3},{"grade":85,"C":0.0759,"h":20.3},{"grade":90,"C":0.0601,"h":18.8},{"grade":95,"C":0.0434,"h":17.5}],"tokens":[{"name":"point-5","grade":5,"hex":"#FBEFF0"},{"name":"point-10","grade":10,"hex":"#F5D6D9"},{"name":"point-20","grade":20,"hex":"#EBADB2"},{"name":"point-30","grade":30,"hex":"#E0858C"},{"name":"point-40","grade":40,"hex":"#D65C66"},{"name":"point-50","grade":50,"hex":"#D63D4A"},{"name":"point-60","grade":60,"hex":"#AB2B36"},{"name":"point-70","grade":70,"hex":"#7A1F26"},{"name":"point-80","grade":80,"hex":"#521419"},{"name":"point-90","grade":90,"hex":"#310C0F"},{"name":"point-95","grade":95,"hex":"#21080A"}]},{"family":"danger","defaults":[{"grade":5,"C":0.0157,"h":32.9},{"grade":10,"C":0.0332,"h":31.6},{"grade":15,"C":0.0603,"h":31.6},{"grade":20,"C":0.0874,"h":31.3},{"grade":25,"C":0.1125,"h":31.3},{"grade":30,"C":0.1377,"h":32.5},{"grade":35,"C":0.1612,"h":32.5},{"grade":40,"C":0.1847,"h":33.2},{"grade":45,"C":0.1974,"h":33.2},{"grade":50,"C":0.2101,"h":32.6},{"grade":55,"C":0.1977,"h":32.6},{"grade":60,"C":0.1853,"h":32.7},{"grade":65,"C":0.163,"h":32.7},{"grade":70,"C":0.1407,"h":33.2},{"grade":75,"C":0.1213,"h":33.2},{"grade":80,"C":0.1018,"h":33.4},{"grade":85,"C":0.0868,"h":33.4},{"grade":90,"C":0.0718,"h":33.4},{"grade":95,"C":0.0517,"h":36.7}],"tokens":[{"name":"danger-5","grade":5,"hex":"#FDEFEC"},{"name":"danger-10","grade":10,"hex":"#FCDFD9"},{"name":"danger-20","grade":20,"hex":"#F7AFA1"},{"name":"danger-30","grade":30,"hex":"#F48771"},{"name":"danger-40","grade":40,"hex":"#F05F42"},{"name":"danger-50","grade":50,"hex":"#DE3412"},{"name":"danger-60","grade":60,"hex":"#BD2C0F"},{"name":"danger-70","grade":70,"hex":"#8A240F"},{"name":"danger-80","grade":80,"hex":"#5C180A"},{"name":"danger-90","grade":90,"hex":"#390D05"},{"name":"danger-95","grade":95,"hex":"#260903"}]},{"family":"warning","defaults":[{"grade":5,"C":0.034,"h":84.6},{"grade":10,"C":0.0847,"h":83.9},{"grade":15,"C":0.1119,"h":83.9},{"grade":20,"C":0.1391,"h":82.5},{"grade":25,"C":0.1534,"h":82.5},{"grade":30,"C":0.1678,"h":76.3},{"grade":35,"C":0.1546,"h":76.3},{"grade":40,"C":0.1414,"h":74.1},{"grade":45,"C":0.1303,"h":74.1},{"grade":50,"C":0.1191,"h":75.2},{"grade":55,"C":0.1135,"h":75.2},{"grade":60,"C":0.1079,"h":75.1},{"grade":65,"C":0.0959,"h":75.1},{"grade":70,"C":0.084,"h":77.1},{"grade":75,"C":0.0743,"h":77.1},{"grade":80,"C":0.0647,"h":79},{"grade":85,"C":0.0582,"h":79},{"grade":90,"C":0.0517,"h":82.4},{"grade":95,"C":0.0449,"h":83.8}],"tokens":[{"name":"warning-5","grade":5,"hex":"#FFF3DB"},{"name":"warning-10","grade":10,"hex":"#FFE0A3"},{"name":"warning-20","grade":20,"hex":"#FFC95C"},{"name":"warning-30","grade":30,"hex":"#FFB114"},{"name":"warning-40","grade":40,"hex":"#C78500"},{"name":"warning-50","grade":50,"hex":"#9E6A00"},{"name":"warning-60","grade":60,"hex":"#8A5C00"},{"name":"warning-70","grade":70,"hex":"#614100"},{"name":"warning-80","grade":80,"hex":"#422C00"},{"name":"warning-90","grade":90,"hex":"#2E1F00"},{"name":"warning-95","grade":95,"hex":"#241800"}]},{"family":"success","defaults":[{"grade":5,"C":0.0183,"h":148.7},{"grade":10,"C":0.0325,"h":152.4},{"grade":15,"C":0.0529,"h":152.4},{"grade":20,"C":0.0733,"h":151.4},{"grade":25,"C":0.0922,"h":151.4},{"grade":30,"C":0.1112,"h":150},{"grade":35,"C":0.1318,"h":150},{"grade":40,"C":0.1523,"h":147.5},{"grade":45,"C":0.1498,"h":147.5},{"grade":50,"C":0.1473,"h":146.8},{"grade":55,"C":0.1333,"h":146.8},{"grade":60,"C":0.1193,"h":147.7},{"grade":65,"C":0.1041,"h":147.7},{"grade":70,"C":0.0889,"h":148.4},{"grade":75,"C":0.08,"h":148.4},{"grade":80,"C":0.0711,"h":148.4},{"grade":85,"C":0.0592,"h":148.4},{"grade":90,"C":0.0473,"h":149.9},{"grade":95,"C":0.0363,"h":149.8}],"tokens":[{"name":"success-5","grade":5,"hex":"#EAF6EC"},{"name":"success-10","grade":10,"hex":"#D8EEDD"},{"name":"success-20","grade":20,"hex":"#A9DAB4"},{"name":"success-30","grade":30,"hex":"#7EC88E"},{"name":"success-40","grade":40,"hex":"#3FA654"},{"name":"success-50","grade":50,"hex":"#228738"},{"name":"success-60","grade":60,"hex":"#267337"},{"name":"success-70","grade":70,"hex":"#285D33"},{"name":"success-80","grade":80,"hex":"#1F4727"},{"name":"success-90","grade":90,"hex":"#122B18"},{"name":"success-95","grade":95,"hex":"#0E2012"}]},{"family":"information","defaults":[{"grade":5,"C":0.0193,"h":246.9},{"grade":10,"C":0.0353,"h":240.3},{"grade":15,"C":0.0566,"h":240.3},{"grade":20,"C":0.078,"h":241.9},{"grade":25,"C":0.1025,"h":241.9},{"grade":30,"C":0.127,"h":243.9},{"grade":35,"C":0.1471,"h":243.9},{"grade":40,"C":0.1672,"h":247.9},{"grade":45,"C":0.1608,"h":247.9},{"grade":50,"C":0.1543,"h":249.7},{"grade":55,"C":0.147,"h":249.7},{"grade":60,"C":0.1396,"h":249.3},{"grade":65,"C":0.1287,"h":249.3},{"grade":70,"C":0.1179,"h":248.9},{"grade":75,"C":0.1022,"h":248.9},{"grade":80,"C":0.0866,"h":248.2},{"grade":85,"C":0.0743,"h":248.2},{"grade":90,"C":0.0621,"h":246.3},{"grade":95,"C":0.0472,"h":243.5}],"tokens":[{"name":"information-5","grade":5,"hex":"#E7F4FE"},{"name":"information-10","grade":10,"hex":"#D3EBFD"},{"name":"information-20","grade":20,"hex":"#9ED2FA"},{"name":"information-30","grade":30,"hex":"#5FB5F7"},{"name":"information-40","grade":40,"hex":"#2098F3"},{"name":"information-50","grade":50,"hex":"#0B78CB"},{"name":"information-60","grade":60,"hex":"#096AB3"},{"name":"information-70","grade":70,"hex":"#085691"},{"name":"information-80","grade":80,"hex":"#053961"},{"name":"information-90","grade":90,"hex":"#03253F"},{"name":"information-95","grade":95,"hex":"#021A2C"}]}]},{"id":"krds-1.1.0-hc","label":"KRDS 1.1.0 고대비","families":[{"family":"gray","defaults":[{"grade":5,"C":0.0017,"h":250.4},{"grade":10,"C":0.0035,"h":250.4},{"grade":15,"C":0.0053,"h":250.4},{"grade":20,"C":0.0071,"h":250.4},{"grade":25,"C":0.0093,"h":250.4},{"grade":30,"C":0.0116,"h":250.4},{"grade":35,"C":0.0152,"h":250.4},{"grade":40,"C":0.0188,"h":250.4},{"grade":45,"C":0.0196,"h":250.4},{"grade":50,"C":0.0203,"h":245.6},{"grade":55,"C":0.0193,"h":245.6},{"grade":60,"C":0.0183,"h":250.4},{"grade":65,"C":0.0162,"h":250.4},{"grade":70,"C":0.0141,"h":250.4},{"grade":75,"C":0.0135,"h":250.4},{"grade":80,"C":0.013,"h":250.4},{"grade":85,"C":0.0101,"h":250.4},{"grade":90,"C":0.0072,"h":250.4},{"grade":95,"C":0.0043,"h":250.4}],"tokens":[{"name":"gray-0","grade":0,"hex":"#FFFFFF"},{"name":"gray-5","grade":5,"hex":"#F4F5F6"},{"name":"gray-10","grade":10,"hex":"#E6E8EA"},{"name":"gray-20","grade":20,"hex":"#CDD1D5"},{"name":"gray-30","grade":30,"hex":"#B1B8BE"},{"name":"gray-40","grade":40,"hex":"#8A949E"},{"name":"gray-50","grade":50,"hex":"#6D7882"},{"name":"gray-60","grade":60,"hex":"#58616A"},{"name":"gray-70","grade":70,"hex":"#464C53"},{"name":"gray-80","grade":80,"hex":"#33363D"},{"name":"gray-90","grade":90,"hex":"#1E2124"},{"name":"gray-95","grade":95,"hex":"#131416"},{"name":"gray-100","grade":100,"hex":"#000000"}]},{"family":"primary","defaults":[{"grade":5,"C":0.0173,"h":261.3},{"grade":10,"C":0.0356,"h":262.8},{"grade":15,"C":0.0531,"h":262.8},{"grade":20,"C":0.0706,"h":259.1},{"grade":25,"C":0.0934,"h":259.1},{"grade":30,"C":0.1163,"h":261.7},{"grade":35,"C":0.1468,"h":261.7},{"grade":40,"C":0.1773,"h":261.7},{"grade":45,"C":0.1955,"h":261.7},{"grade":50,"C":0.2137,"h":261.3},{"grade":55,"C":0.2106,"h":261.3},{"grade":60,"C":0.2075,"h":261.8},{"grade":65,"C":0.1812,"h":261.8},{"grade":70,"C":0.155,"h":261.6},{"grade":75,"C":0.1339,"h":261.6},{"grade":80,"C":0.1129,"h":261.4},{"grade":85,"C":0.0939,"h":261.4},{"grade":90,"C":0.0748,"h":260.4},{"grade":95,"C":0.0541,"h":258.3}],"tokens":[{"name":"primary-5","grade":5,"hex":"#ECF2FE"},{"name":"primary-10","grade":10,"hex":"#D8E5FD"},{"name":"primary-20","grade":20,"hex":"#B1CEFB"},{"name":"primary-30","grade":30,"hex":"#86AFF9"},{"name":"primary-40","grade":40,"hex":"#4C87F6"},{"name":"primary-50","grade":50,"hex":"#256EF4"},{"name":"primary-60","grade":60,"hex":"#0B50D0"},{"name":"primary-70","grade":70,"hex":"#083891"},{"name":"primary-80","grade":80,"hex":"#052561"},{"name":"primary-90","grade":90,"hex":"#03163A"},{"name":"primary-95","grade":95,"hex":"#020F27"}]},{"family":"secondary","defaults":[{"grade":5,"C":0.0099,"h":216.8},{"grade":10,"C":0.0247,"h":215.9},{"grade":15,"C":0.037,"h":215.9},{"grade":20,"C":0.0493,"h":214.3},{"grade":25,"C":0.0638,"h":214.3},{"grade":30,"C":0.0783,"h":213.8},{"grade":35,"C":0.0875,"h":213.8},{"grade":40,"C":0.0967,"h":217.9},{"grade":45,"C":0.0927,"h":217.9},{"grade":50,"C":0.0886,"h":218.8},{"grade":55,"C":0.0818,"h":218.8},{"grade":60,"C":0.0749,"h":217.9},{"grade":65,"C":0.0683,"h":217.9},{"grade":70,"C":0.0617,"h":217.6},{"grade":75,"C":0.0551,"h":217.6},{"grade":80,"C":0.0485,"h":216.6},{"grade":85,"C":0.0452,"h":216.6},{"grade":90,"C":0.0419,"h":215.6},{"grade":95,"C":0.03,"h":218.3}],"tokens":[{"name":"secondary-5","grade":5,"hex":"#EDF6F8"},{"name":"secondary-10","grade":10,"hex":"#D5EBF1"},{"name":"secondary-20","grade":20,"hex":"#ABD8E3"},{"name":"secondary-30","grade":30,"hex":"#75C0D1"},{"name":"secondary-40","grade":40,"hex":"#3D9FB8"},{"name":"secondary-50","grade":50,"hex":"#268097"},{"name":"secondary-60","grade":60,"hex":"#1F687A"},{"name":"secondary-70","grade":70,"hex":"#17505E"},{"name":"secondary-80","grade":80,"hex":"#113B45"},{"name":"secondary-90","grade":90,"hex":"#0E3139"},{"name":"secondary-95","grade":95,"hex":"#091F25"}]},{"family":"point","defaults":[{"grade":5,"C":0.013,"h":18.6},{"grade":10,"C":0.0348,"h":11.2},{"grade":15,"C":0.0539,"h":11.2},{"grade":20,"C":0.073,"h":13.5},{"grade":25,"C":0.0925,"h":13.5},{"grade":30,"C":0.112,"h":15.3},{"grade":35,"C":0.1329,"h":15.3},{"grade":40,"C":0.1538,"h":17.7},{"grade":45,"C":0.1714,"h":17.7},{"grade":50,"C":0.1889,"h":20.7},{"grade":55,"C":0.1763,"h":20.7},{"grade":60,"C":0.1637,"h":21.2},{"grade":65,"C":0.1442,"h":21.2},{"grade":70,"C":0.1247,"h":21.1},{"grade":75,"C":0.1082,"h":21.1},{"grade":80,"C":0.0917,"h":20.3},{"grade":85,"C":0.0759,"h":20.3},{"grade":90,"C":0.0601,"h":18.8},{"grade":95,"C":0.0434,"h":17.5}],"tokens":[{"name":"point-5","grade":5,"hex":"#FBEFF0"},{"name":"point-10","grade":10,"hex":"#F5D6D9"},{"name":"point-20","grade":20,"hex":"#EBADB2"},{"name":"point-30","grade":30,"hex":"#E0858C"},{"name":"point-40","grade":40,"hex":"#D65C66"},{"name":"point-50","grade":50,"hex":"#D63D4A"},{"name":"point-60","grade":60,"hex":"#AB2B36"},{"name":"point-70","grade":70,"hex":"#7A1F26"},{"name":"point-80","grade":80,"hex":"#521419"},{"name":"point-90","grade":90,"hex":"#310C0F"},{"name":"point-95","grade":95,"hex":"#21080A"}]},{"family":"danger","defaults":[{"grade":5,"C":0.0157,"h":32.9},{"grade":10,"C":0.0332,"h":31.6},{"grade":15,"C":0.0603,"h":31.6},{"grade":20,"C":0.0874,"h":31.3},{"grade":25,"C":0.1125,"h":31.3},{"grade":30,"C":0.1377,"h":32.5},{"grade":35,"C":0.1612,"h":32.5},{"grade":40,"C":0.1847,"h":33.2},{"grade":45,"C":0.1974,"h":33.2},{"grade":50,"C":0.2101,"h":32.6},{"grade":55,"C":0.1977,"h":32.6},{"grade":60,"C":0.1853,"h":32.7},{"grade":65,"C":0.163,"h":32.7},{"grade":70,"C":0.1407,"h":33.2},{"grade":75,"C":0.1213,"h":33.2},{"grade":80,"C":0.1018,"h":33.4},{"grade":85,"C":0.0868,"h":33.4},{"grade":90,"C":0.0718,"h":33.4},{"grade":95,"C":0.0517,"h":36.7}],"tokens":[{"name":"danger-5","grade":5,"hex":"#FDEFEC"},{"name":"danger-10","grade":10,"hex":"#FCDFD9"},{"name":"danger-20","grade":20,"hex":"#F7AFA1"},{"name":"danger-30","grade":30,"hex":"#F48771"},{"name":"danger-40","grade":40,"hex":"#F05F42"},{"name":"danger-50","grade":50,"hex":"#DE3412"},{"name":"danger-60","grade":60,"hex":"#BD2C0F"},{"name":"danger-70","grade":70,"hex":"#8A240F"},{"name":"danger-80","grade":80,"hex":"#5C180A"},{"name":"danger-90","grade":90,"hex":"#390D05"},{"name":"danger-95","grade":95,"hex":"#260903"}]},{"family":"warning","defaults":[{"grade":5,"C":0.034,"h":84.6},{"grade":10,"C":0.0847,"h":83.9},{"grade":15,"C":0.1119,"h":83.9},{"grade":20,"C":0.1391,"h":82.5},{"grade":25,"C":0.1534,"h":82.5},{"grade":30,"C":0.1678,"h":76.3},{"grade":35,"C":0.1546,"h":76.3},{"grade":40,"C":0.1414,"h":74.1},{"grade":45,"C":0.1303,"h":74.1},{"grade":50,"C":0.1191,"h":75.2},{"grade":55,"C":0.1135,"h":75.2},{"grade":60,"C":0.1079,"h":75.1},{"grade":65,"C":0.0959,"h":75.1},{"grade":70,"C":0.084,"h":77.1},{"grade":75,"C":0.0743,"h":77.1},{"grade":80,"C":0.0647,"h":79},{"grade":85,"C":0.0582,"h":79},{"grade":90,"C":0.0517,"h":82.4},{"grade":95,"C":0.0449,"h":83.8}],"tokens":[{"name":"warning-5","grade":5,"hex":"#FFF3DB"},{"name":"warning-10","grade":10,"hex":"#FFE0A3"},{"name":"warning-20","grade":20,"hex":"#FFC95C"},{"name":"warning-30","grade":30,"hex":"#FFB114"},{"name":"warning-40","grade":40,"hex":"#C78500"},{"name":"warning-50","grade":50,"hex":"#9E6A00"},{"name":"warning-60","grade":60,"hex":"#8A5C00"},{"name":"warning-70","grade":70,"hex":"#614100"},{"name":"warning-80","grade":80,"hex":"#422C00"},{"name":"warning-90","grade":90,"hex":"#2E1F00"},{"name":"warning-95","grade":95,"hex":"#241800"}]},{"family":"success","defaults":[{"grade":5,"C":0.0183,"h":148.7},{"grade":10,"C":0.0325,"h":152.4},{"grade":15,"C":0.0529,"h":152.4},{"grade":20,"C":0.0733,"h":151.4},{"grade":25,"C":0.0922,"h":151.4},{"grade":30,"C":0.1112,"h":150},{"grade":35,"C":0.1318,"h":150},{"grade":40,"C":0.1523,"h":147.5},{"grade":45,"C":0.1498,"h":147.5},{"grade":50,"C":0.1473,"h":146.8},{"grade":55,"C":0.1333,"h":146.8},{"grade":60,"C":0.1193,"h":147.7},{"grade":65,"C":0.1041,"h":147.7},{"grade":70,"C":0.0889,"h":148.4},{"grade":75,"C":0.08,"h":148.4},{"grade":80,"C":0.0711,"h":148.4},{"grade":85,"C":0.0592,"h":148.4},{"grade":90,"C":0.0473,"h":149.9},{"grade":95,"C":0.0363,"h":149.8}],"tokens":[{"name":"success-5","grade":5,"hex":"#EAF6EC"},{"name":"success-10","grade":10,"hex":"#D8EEDD"},{"name":"success-20","grade":20,"hex":"#A9DAB4"},{"name":"success-30","grade":30,"hex":"#7EC88E"},{"name":"success-40","grade":40,"hex":"#3FA654"},{"name":"success-50","grade":50,"hex":"#228738"},{"name":"success-60","grade":60,"hex":"#267337"},{"name":"success-70","grade":70,"hex":"#285D33"},{"name":"success-80","grade":80,"hex":"#1F4727"},{"name":"success-90","grade":90,"hex":"#122B18"},{"name":"success-95","grade":95,"hex":"#0E2012"}]},{"family":"information","defaults":[{"grade":5,"C":0.0193,"h":246.9},{"grade":10,"C":0.0353,"h":240.3},{"grade":15,"C":0.0566,"h":240.3},{"grade":20,"C":0.078,"h":241.9},{"grade":25,"C":0.1025,"h":241.9},{"grade":30,"C":0.127,"h":243.9},{"grade":35,"C":0.1471,"h":243.9},{"grade":40,"C":0.1672,"h":247.9},{"grade":45,"C":0.1608,"h":247.9},{"grade":50,"C":0.1543,"h":249.7},{"grade":55,"C":0.147,"h":249.7},{"grade":60,"C":0.1396,"h":249.3},{"grade":65,"C":0.1287,"h":249.3},{"grade":70,"C":0.1179,"h":248.9},{"grade":75,"C":0.1022,"h":248.9},{"grade":80,"C":0.0866,"h":248.2},{"grade":85,"C":0.0743,"h":248.2},{"grade":90,"C":0.0621,"h":246.3},{"grade":95,"C":0.0472,"h":243.5}],"tokens":[{"name":"information-5","grade":5,"hex":"#E7F4FE"},{"name":"information-10","grade":10,"hex":"#D3EBFD"},{"name":"information-20","grade":20,"hex":"#9ED2FA"},{"name":"information-30","grade":30,"hex":"#5FB5F7"},{"name":"information-40","grade":40,"hex":"#2098F3"},{"name":"information-50","grade":50,"hex":"#0B78CB"},{"name":"information-60","grade":60,"hex":"#096AB3"},{"name":"information-70","grade":70,"hex":"#085691"},{"name":"information-80","grade":80,"hex":"#053961"},{"name":"information-90","grade":90,"hex":"#03253F"},{"name":"information-95","grade":95,"hex":"#021A2C"}]}]}];
+const STORAGE_SCOPE = 'krds-';
+// ---- 화면 글 ----
+// 화면에 보이는 글 · 속성 글은 모두 여기 한 곳. 이름 = 글이 하는 일(구역.뜻).
+// HTML 은 data-text="경로"(글) · data-text-title / data-text-aria-label / data-text-placeholder="경로"(속성)로 받고,
+// 스크립트는 TEXT.… 를 그대로 쓰거나 틀이면 fill(TEXT.…, { 값 }) 으로 채운다. 글을 코드에서 잇지 않는다.
+// 그룹 이름(PRODUCTS 의 label · 샘플) · 색 이름 · 토큰 이름은 데이터라 여기 두지 않는다.
+const TEXT = {
+  page: { title: '색상표 설정' },
+  common: {
+    copied: '{text} 복사',
+    copyFailed: '복사할 수 없음',
+    copyHex: '{hex} 복사',
+    oklch: 'OKLCH [ L {L} C {C} H {H} ]',
+  },
+  group: {
+    nav: '그룹',
+    namePlaceholder: '그룹 이름',
+    nameLabel: '새 그룹 이름',
+    submit: '추가',
+    cancel: '취소',
+    add: '그룹 추가',
+    remove: '그룹 지우기',
+    removeLabel: '{name} 그룹 지우기',
+    removeConfirm: '「{name}」 그룹을 지울까요? 저장하기 전까지는 다시 불러오면 돌아옵니다.',
+    removed: '지운 그룹',
+  },
+  workspace: {
+    clear: '저장한 색 모두 지우기',
+    clearTitle: '저장한 그룹 · 팔레트 · 비교 색을 모두 지우고 처음 상태로 돌린다(변경 기록은 그대로 — 기록은 시트의 「기록 비우기」)',
+    clearConfirm: '저장한 그룹 · 팔레트 · 비교 색을 모두 지우고 처음 상태로 돌릴까요? 되돌릴 수 없습니다. 변경 기록은 남습니다.',
+    cleared: '저장한 색을 모두 지웠습니다',
+    save: '현재 색상표 저장',
+    saved: '저장됨',
+    dirty: '저장하지 않은 변경 있음',
+    savedToast: '현재 색상표를 저장했습니다',
+    saveFailed: '저장할 수 없습니다(브라우저 저장소가 막힘)',
+  },
+  legend: {
+    label: '색상표 읽는 법',
+    selected: '고른 단계',
+    edited: '채도를 바꾼 단계',
+    minimum: '3:1 · 4.5:1 기준(최소)',
+    recommend: '7:1 권장(AAA)',
+    ends: '띠 왼쪽 끝 흰색 · 오른쪽 끝 검정',
+  },
+  palette: {
+    region: '계열별 색상표',
+    empty: '이 그룹에는 아직 색이 없습니다. 아래에서 색을 고르고 이름을 넣어 추가하세요.',
+    axisCaption: '단계 · {surface} 대비',
+    axisTitle: '단계 {grade} = {surface} {contrast}:1',
+    ratio: '{ratio}:1',
+    guideTitle: '{ratio}:1 · 단계 {grade}',
+    guideRecommendTitle: '{ratio}:1 · 단계 {grade} · 권장(AAA)',
+    keyTitle: '단계 {grade}',
+    stepTitle: '{name}\n{hex} · 흰 바탕 {contrast}:1(지수 목표 {target})',
+    stepOnSurface: ' · {surface} {contrast}:1',
+    stepOklch: '\n{oklch}',
+    stepPicked: '\n비교 색 적용 중',
+    removeColor: '팔레트에서 지우기',
+    removeColorLabel: '{name} 색 지우기',
+    removeColorConfirm: '「{name}」 색을 이 팔레트에서 지울까요?',
+  },
+  // 팔레트 색 추가: 시드 색 하나 + 이름 → 새 계열
+  newColor: {
+    title: '팔레트 색 추가',
+    form: '팔레트에 색 추가',
+    picker: '색 고르기',
+    hex: '색 hex',
+    name: '색 이름',
+    namePlaceholder: '색 이름 (예: teal)',
+    submit: '추가',
+    hexInvalid: '색은 #RRGGBB 6 자리로 넣으세요',
+    nameMissing: '색 이름을 넣으세요',
+    nameTaken: '「{name}」 은 이 팔레트에 이미 있습니다',
+    added: '{name} 추가 — 시드 {hex}',
+  },
+  // 팔레트 배경: 팔레트 그리드 뒤에 까는 색(그룹마다 따로). 흰 바탕 = 단계 숫자의 기준.
+  surface: {
+    title: '팔레트 배경',
+    picker: '팔레트 배경 색 고르기',
+    hex: '팔레트 배경 hex',
+    white: '흰색',
+    black: '검정',
+    fromStep: '고른 단계를 팔레트 배경으로',
+    note: '이 그룹에만 · 색은 그대로 · 대비 줄과 기준선만 이 배경 기준',
+    whiteName: '흰 바탕',
+    named: '팔레트 배경 {name}({hex})',
+    plain: '팔레트 배경 {hex}',
+    contrast: '배경 {contrast}',
+  },
+  editor: {
+    region: '선택 색상',
+    empty: '팔레트에 색을 추가하면 여기서 단계마다 채도를 고릅니다.',
+    pickStep: '단계를 고르세요',
+    target: '지수 목표 {contrast}:1 · {state}',
+    pickedActive: '비교 색 적용 중',
+    baseActive: '기본값 적용 중',
+    chroma: '채도 C',
+    chromaValue: 'C {value} / 최대 {max}',
+    chromaValueText: '채도 {value}, 최대 {max}',
+    baseMark: '기본값',
+  },
+  // 기본값 = 단계 · 계열이 정한 색. 비교 색 = 사람이 고른 후보(최대 3). 칩을 누르면 그 색을 적용한다(슬라이더도 그 채도로).
+  compare: {
+    region: '기본값과 비교 색',
+    base: '기본값',
+    applyBase: '기본값 {hex} 적용',
+    applyPick: '비교 색 {hex} 적용',
+    applied: ' · 적용 중',
+    pick: '비교 색',
+    stack: '비교 색(최대 3)',
+    stackNote: '비교 색 선택 최대 3개',
+    hexLabel: 'hex 로 색 넣기',
+    hexPlaceholder: '#RRGGBB',
+    hexSubmit: '넣기',
+    hexInvalid: '#RRGGBB 6 자리로 넣으세요',
+    clear: '비교 색 비우기',
+    below: '기준 미달',
+    offGrade: '단계 {grade}',
+    ratio: '{contrast}:1',
+    typed: ' · 직접 입력',
+    typedShort: ' · 입력',
+  },
+  sample: {
+    title: '적용 샘플',
+    base: '기본값',
+    pick: '비교 색',
+    text: '본문 가나다 Aa',
+    fill: '버튼',
+    line: '● 아이콘',
+    surfaceTitle: '{surface} {contrast}:1',
+    // 견본 아래 설정값 + APCA. 크기 · 굵기 · 선 굵기 · 색은 견본의 계산된 스타일에서 읽는다.
+    metaText: '{size}px · {weight} · 글자 {text} / 배경 {surface} → APCA Lc {lc}{polarity}',
+    metaLine: '선 {line}px · {size}px · {weight} · {text} / 배경 {surface} → APCA Lc {lc}{polarity}',
+    reverse: ' (밝은 글자 / 어두운 배경)',
+    metaTitle: 'APCA-W3 0.0.98G Lc {lc} — 어두운 글자 / 밝은 배경은 양수, 밝은 글자 / 어두운 배경은 음수',
+    // 판정: APCA 글 크기 조회표(fontLookupAPCA 0.1.7 (G))로 이 Lc · 굵기의 최소 글 크기를 찾아 견본 크기와 견준다.
+    judgePass: '✓ 이 Lc 의 최소 글 크기 {need}px ≤ {size}px',
+    judgeFail: '✗ 이 Lc 의 최소 글 크기 {need}px > {size}px · {size}px 이면 Lc {minLc} 이상',
+    judgeTooLow: '✗ Lc 15 미만 · 쓸 수 없음',
+    judgeNonText: '✗ Lc 30 미만 · 글자 아님(스폿 글만)',
+    judgeNoLc: '125 초과',
+    judgeLineNote: ' · 선은 판정 안 함',
+    judgeTitle: 'APCA 글 크기 조회표(fontLookupAPCA 0.1.7 (G), 기준 글꼴 Barlow) — Lc {lc} · 굵기 {weight} 의 최소 글 크기 {need}, 견본 {size}px. {size}px · 굵기 {weight} 에 필요한 Lc {minLc}',
+    judgeNeedPx: '{need}px',
+    judgeNeedNone: '없음(글자로 쓸 수 없음)',
+    empty: '비교 색 없음 — 슬라이더를 움직이거나 hex 를 넣으세요',
+  },
+  export: {
+    region: '내보내기',
+    label: '내보내기',
+    choose: '형식 고르기',
+    output: '내보낸 값',
+    note: '{group} 팔레트 · 색 {count} 개',
+    mdTitle: '# {group} 팔레트',
+    mdRule: '단계 g = 흰 바탕 대비 21^(g/100) — 40 = 3.38:1 · 50 = 4.58:1',
+    mdFamily: '## {name}',
+    mdFamilySeed: '## {name} (시드 {seed})',
+    mdHead: '| 토큰 | HEX | 흰 바탕 대비 | OKLCH | 비고 |',
+    mdPicked: '비교 색',
+    mdTyped: '비교 색(직접 입력)',
+  },
+  // 변경 기록: 앱에서 한 일(색 바꿈 · 저장)을 남기고, 남은 색을 다른 곳에 꺼내 쓴다.
+  log: {
+    toggle: '변경 기록',
+    toggleTitle: '변경 기록 — 저장 뒤 {count} 건',
+    title: '변경 기록',
+    summary: '모든 그룹 · 저장 뒤 {count} 건 · 최근 {limit} 건까지',
+    reset: '기록 비우기',
+    resetTitle: '변경 기록만 모두 지운다(팔레트 · 저장한 색은 그대로)',
+    resetConfirm: '변경 기록 {count} 줄을 모두 지울까요? 되돌릴 수 없습니다. 팔레트와 저장한 색은 그대로입니다.',
+    resetNothing: '지울 기록이 없습니다',
+    resetDone: '변경 기록을 비웠습니다',
+    close: '닫기',
+    empty: '아직 바꾼 색이 없습니다. 슬라이더를 놓거나 후보 · hex · 기본값을 고르면 여기에 쌓입니다.',
+    saveMark: '저장',
+    clearMark: '저장한 색 모두 지움',
+    goLabel: '{group} {name} {from} 에서 {to} 로, {kind}, {time}. 이 단계로 가기',
+    detail: '{contrast}:1 · {kind}',
+    removedColor: ' · 지운 색',
+    use: '{hex} 쓰기',
+    useSurface: '팔레트 배경',
+    useSurfaceTitle: '{hex} 를 팔레트 배경으로',
+    useNewColor: '새 팔레트 색',
+    useNewColorTitle: '{hex} 를 팔레트 색 추가 칸에 넣기',
+    useCompare: '비교 색',
+    useCompareTitle: '{hex} 를 고른 단계의 비교 색으로 추가',
+    compareNeedsStep: '팔레트에서 단계를 먼저 고르세요',
+    compareAdded: '{name} 비교 색에 {hex} 추가',
+    surfaceSet: '팔레트 배경 {name}({hex})',
+    newColorSet: '팔레트 색 추가에 {hex} — 이름을 넣으세요',
+    kind: { slider: '채도 후보', hex: '직접 입력', pick: '후보 고름', default: '기본값 적용', fromLog: '기록 색을 비교 색으로', clear: '비교 색 비우기', revert: '되돌림' },
+  },
+};
+// 틀 채우기: '{name} 추가' + { name } → 'teal 추가'
+const fill = (template, values = {}) => template.replace(/\{(\w+)\}/g, (_, key) => String(values[key] ?? ''));
+const textAt = (path) => path.split('.').reduce((node, key) => node?.[key], TEXT) ?? '';
+// HTML 의 data-text · data-text-<속성> 을 TEXT 로 채운다(처음 한 번).
+const TEXT_ATTRIBUTES = ['title', 'aria-label', 'placeholder'];
+const bindText = (root = document) => {
+  for (const element of root.querySelectorAll('[data-text]')) element.textContent = textAt(element.dataset.text);
+  for (const attribute of TEXT_ATTRIBUTES)
+    for (const element of root.querySelectorAll(`[data-text-${attribute}]`)) element.setAttribute(attribute, textAt(element.getAttribute(`data-text-${attribute}`)));
+};
+bindText();
+
+// ---- 색 계산(OKLCH ↔ sRGB, WCAG 휘도) ----
+const lin = (c) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+const gam = (c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055);
+const clamp01 = (c) => Math.min(1, Math.max(0, c));
+const luminance = (rgb) => { const [r, g, b] = rgb.map(clamp01).map(lin); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const hexOf = (rgb) => '#' + rgb.map((c) => Math.round(clamp01(c) * 255).toString(16).padStart(2, '0')).join('').toUpperCase();
+const rgbOfHex = (hex) => { const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => c / 255); };
+const contrastOnWhite = (hex) => 1.05 / (luminance(rgbOfHex(hex)) + 0.05);
+// APCA-W3 0.0.98G: 글자 색 text 가 배경 background 위에 있을 때의 Lc. 어두운 글자 / 밝은 배경 = 양수, 밝은 글자 / 어두운 배경 = 음수.
+// 휘도는 APCA 정의대로 채널 ^2.4 (WCAG 휘도의 sRGB 구간 함수와 다르다). 상수 출처: https://github.com/Myndex/apca-w3
+const APCA = { blackThreshold: 0.022, blackClamp: 1.414, normalBackground: 0.56, normalText: 0.57, reverseBackground: 0.65, reverseText: 0.62, scale: 1.14, offset: 0.027, lowClip: 0.1, deltaMin: 0.0005 };
+const apcaY = (hex) => {
+  const [r, g, b] = rgbOfHex(hex);
+  const y = 0.2126729 * r ** 2.4 + 0.7151522 * g ** 2.4 + 0.072175 * b ** 2.4;
+  return y > APCA.blackThreshold ? y : y + (APCA.blackThreshold - y) ** APCA.blackClamp;
+};
+const apcaLc = (text, background) => {
+  const textY = apcaY(text), backgroundY = apcaY(background);
+  if (Math.abs(backgroundY - textY) < APCA.deltaMin) return 0;
+  if (backgroundY > textY) {
+    const sapc = (backgroundY ** APCA.normalBackground - textY ** APCA.normalText) * APCA.scale;
+    return sapc < APCA.lowClip ? 0 : (sapc - APCA.offset) * 100;
+  }
+  const sapc = (backgroundY ** APCA.reverseBackground - textY ** APCA.reverseText) * APCA.scale;
+  return sapc > -APCA.lowClip ? 0 : (sapc + APCA.offset) * 100;
+};
+// APCA 글 크기 조회표 — apca-w3 src/apca-w3.js 의 fontMatrixAscend · fontDeltaAscend 원문(fontLookupAPCA 0.1.7 (G), MAY 28 2022).
+// 줄 = Lc(0, 10, 15 … 125), 칸 = 굵기 100 … 900, 값 = 그 Lc 에서 쓸 수 있는 최소 글 크기(px, 기준 글꼴 Barlow).
+// 999 = too low(쓸 수 없음), 777 = non-text and spot text only(글자 아님 · 스폿 글만).
+const APCA_FONT_MATRIX = [
+  [0, 999, 999, 999, 999, 999, 999, 999, 999, 999],
+  [10, 999, 999, 999, 999, 999, 999, 999, 999, 999],
+  [15, 777, 777, 777, 777, 777, 777, 777, 777, 777],
+  [20, 777, 777, 777, 777, 777, 777, 777, 777, 777],
+  [25, 777, 777, 777, 120, 120, 108, 96, 96, 96],
+  [30, 777, 777, 120, 108, 108, 96, 72, 72, 72],
+  [35, 777, 120, 108, 96, 72, 60, 48, 48, 48],
+  [40, 120, 108, 96, 60, 48, 42, 32, 32, 32],
+  [45, 108, 96, 72, 42, 32, 28, 24, 24, 24],
+  [50, 96, 72, 60, 32, 28, 24, 21, 21, 21],
+  [55, 80, 60, 48, 28, 24, 21, 18, 18, 18],
+  [60, 72, 48, 42, 24, 21, 18, 16, 16, 18],
+  [65, 68, 46, 32, 21.75, 19, 17, 15, 16, 18],
+  [70, 64, 44, 28, 19.5, 18, 16, 14.5, 16, 18],
+  [75, 60, 42, 24, 18, 16, 15, 14, 16, 18],
+  [80, 56, 38.25, 23, 17.25, 15.81, 14.81, 14, 16, 18],
+  [85, 52, 34.5, 22, 16.5, 15.625, 14.625, 14, 16, 18],
+  [90, 48, 32, 21, 16, 15.5, 14.5, 14, 16, 18],
+  [95, 45, 28, 19.5, 15.5, 15, 14, 13.5, 16, 18],
+  [100, 42, 26.5, 18.5, 15, 14.5, 13.5, 13, 16, 18],
+  [105, 39, 25, 18, 14.5, 14, 13, 12, 16, 18],
+  [110, 36, 24, 18, 14, 13, 12, 11, 16, 18],
+  [115, 34.5, 22.5, 17.25, 12.5, 11.875, 11.25, 10.625, 14.5, 16.5],
+  [120, 33, 21, 16.5, 11, 10.75, 10.5, 10.25, 13, 15],
+  [125, 32, 20, 16, 10, 10, 10, 10, 12, 14],
+];
+const APCA_FONT_DELTA = [
+  [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [10, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [15, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [20, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [25, 0, 0, 0, 12, 12, 12, 24, 24, 24],
+  [30, 0, 0, 12, 12, 36, 36, 24, 24, 24],
+  [35, 0, 12, 12, 36, 24, 18, 16, 16, 16],
+  [40, 12, 12, 24, 18, 16, 14, 8, 8, 8],
+  [45, 12, 24, 12, 10, 4, 4, 3, 3, 3],
+  [50, 16, 12, 12, 4, 4, 3, 3, 3, 3],
+  [55, 8, 12, 6, 4, 3, 3, 2, 2, 0],
+  [60, 4, 2, 10, 2.25, 2, 1, 1, 0, 0],
+  [65, 4, 2, 4, 2.25, 1, 1, 0.5, 0, 0],
+  [70, 4, 2, 4, 1.5, 2, 1, 0.5, 0, 0],
+  [75, 4, 3.75, 1, 0.75, 0.188, 0.188, 0, 0, 0],
+  [80, 4, 3.75, 1, 0.75, 0.188, 0.188, 0, 0, 0],
+  [85, 4, 2.5, 1, 0.5, 0.125, 0.125, 0, 0, 0],
+  [90, 3, 4, 1.5, 0.5, 0.5, 0.5, 0.5, 0, 0],
+  [95, 3, 1.5, 1, 0.5, 0.5, 0.5, 0.5, 0, 0],
+  [100, 3, 1.5, 0.5, 0.5, 0.5, 0.5, 1, 0, 0],
+  [105, 3, 1, 0, 0.5, 1, 1, 1, 0, 0],
+  [110, 1.5, 1.5, 0.75, 1.5, 1.125, 0.75, 0.375, 1.5, 1.5],
+  [115, 1.5, 1.5, 0.75, 1.5, 1.125, 0.75, 0.375, 1.5, 1.5],
+  [120, 1, 1, 0.5, 1, 0.75, 0.5, 0.25, 1, 1],
+  [125, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+];
+const APCA_TOO_LOW = 999, APCA_NON_TEXT = 777;
+// fontLookupAPCA 와 같은 방식: Lc 절댓값의 줄(5 단위 내림)을 고르고 그 줄 안에서 델타로 보간. 결과 = 최소 글 크기 px 또는 999 · 777.
+// 원문은 줄 고르기를 (Lc × 0.2)|0 으로 한다(머리 줄이 하나 있어 줄 k = Lc 5k). 머리 줄을 뺀 이 표에서는 같은 줄을 Lc 값으로 찾는다.
+const apcaMinFontSize = (lc, weight) => {
+  const contrast = Math.min(Math.abs(lc), 125);
+  if (contrast < 14.5) return APCA_TOO_LOW;
+  if (contrast < 29.5) return APCA_NON_TEXT;
+  const column = Math.min(9, Math.max(1, Math.round(weight / 100)));
+  const rowIndex = APCA_FONT_MATRIX.findLastIndex((row) => row[0] <= Math.floor(contrast / 5) * 5);
+  const cell = APCA_FONT_MATRIX[rowIndex][column];
+  if (cell > 400) return cell;
+  const delta = APCA_FONT_DELTA[rowIndex][column];
+  const scoreAdjust = (contrast - APCA_FONT_MATRIX[rowIndex][0]) * 0.2;
+  return cell > 24 ? Math.round(cell - delta * scoreAdjust) : cell - ((2 * delta * scoreAdjust) | 0) * 0.5;
+};
+// 그 크기 · 굵기에 필요한 최소 Lc(0.5 단위로 훑어 처음 맞는 값). 125 까지 없으면 null.
+const apcaMinLc = (size, weight) => {
+  for (let lc = 30; lc <= 125; lc += 0.5) if (apcaMinFontSize(lc, weight) <= size) return lc;
+  return null;
+};
+const gradeOfContrast = (contrast) => (100 * Math.log(contrast)) / Math.log(21);
+const targetContrast = (grade) => Math.pow(21, grade / 100);
+const targetLuminance = (grade) => 1.05 / targetContrast(grade) - 0.05;
+const oklchToRgb = (L, C, hue) => {
+  const h = (hue * Math.PI) / 180, a = C * Math.cos(h), b = C * Math.sin(h);
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  return [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ].map(gam);
+};
+const inGamut = (rgb) => rgb.every((c) => c >= -0.0005 && c <= 1.0005);
+// 색조 · 채도를 두고 명도 L 만 찾아 목표 휘도에 맞춘다.
+const solveLightness = (C, hue, targetY, rounds = 30) => {
+  let low = 0, high = 1;
+  for (let i = 0; i < rounds; i++) {
+    const mid = (low + high) / 2;
+    if (luminance(oklchToRgb(mid, C, hue)) < targetY) low = mid; else high = mid;
+  }
+  return low;
+};
+// 단계 색: 색역 밖이면 채도만 줄인다.
+const fitStep = (C, hue, grade) => {
+  const targetY = targetLuminance(grade);
+  for (let chroma = C; chroma >= 0; chroma -= 0.002) {
+    const L = solveLightness(chroma, hue, targetY);
+    const rgb = oklchToRgb(L, chroma, hue);
+    if (inGamut(rgb)) return { hex: hexOf(rgb), L, C: chroma, h: hue };
+  }
+  const L = solveLightness(0, hue, targetY);
+  return { hex: hexOf(oklchToRgb(L, 0, hue)), L, C: 0, h: hue };
+};
+const maxChroma = (hue, grade) => {
+  const targetY = targetLuminance(grade);
+  let low = 0, high = 0.37;
+  for (let i = 0; i < 20; i++) {
+    const mid = (low + high) / 2;
+    inGamut(oklchToRgb(solveLightness(mid, hue, targetY, 24), mid, hue)) ? (low = mid) : (high = mid);
+  }
+  return low;
+};
+
+// ---- 작업 공간: 그룹 > 팔레트(색) > 색 선택 ----
+// 그룹 = 탭(PRODUCTS 의 처음 그룹 · 샘플 · 사용자가 더한 것). 팔레트 = 그룹의 색 목록(색마다 단계 5 ~ 95).
+// 색 선택 = 단계마다 후보 스택(최대 3)과 그중 적용한 것. 저장은 「현재 색상표 저장」을 누를 때만.
+// 저장 키 앞머리 STORAGE_SCOPE 는 생성 스크립트가 판마다 넣는다(전체 판 '' · KRDS 판 'krds-') — 두 판의 저장이 섞이지 않게.
+const STORE_KEY = `${STORAGE_SCOPE}palette-workspace-v4`;
+const STACK_SIZE = 3;
+const NEUTRAL_CAP = 0.03; // 무채색 색은 채도를 여기까지만(그 위는 그 색조의 유채색이 된다)
+const STEPS = Array.from({ length: 19 }, (_, i) => 5 + i * 5);
+
+const rgbToOklch = (rgb) => {
+  const [R, G, B] = rgb.map(lin);
+  const l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B);
+  const m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B);
+  const s = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B);
+  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+  const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const b = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  return { L, C: Math.hypot(a, b), h: ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360 };
+};
+
+// 처음부터 있는 그룹: 토큰에서 읽은 PRODUCTS 그룹들 + 샘플(brand-teal · rose 두 색, 2026-12-01).
+const sampleGroup = () => ({
+  id: 'sample',
+  name: '샘플',
+  families: [familyFromSeed('brand-teal', '#0F766E'), familyFromSeed('rose', '#E11D48')],
+  picks: { rose: { 50: { stack: [{ hex: '#BE123C' }], active: 0 } } },
+});
+const presetGroups = () => [
+  ...PRODUCTS.map((p) => ({ id: p.id, name: p.label, families: p.families.map((f) => ({ name: f.family, defaults: f.defaults })), picks: {} })),
+  sampleGroup(),
+];
+const initialWorkspace = () => ({ activeGroup: PRODUCTS[0].id, presets: presetGroups().map((g) => g.id), groups: presetGroups() });
+const readSaved = () => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE_KEY));
+    if (!(saved && Array.isArray(saved.groups) && saved.groups.length)) return null;
+    // 저장한 뒤에 새로 생긴 처음 그룹(예: 샘플)은 한 번만 더한다. 사용자가 지운 처음 그룹은 다시 넣지 않는다.
+    const seen = new Set(saved.presets ?? ['citizen', 'admin']); // presets 칸이 없던 저장본은 처음 두 그룹만 알던 때 것
+    for (const preset of presetGroups()) if (!seen.has(preset.id) && !saved.groups.some((g) => g.id === preset.id)) saved.groups.push(preset);
+    saved.presets = presetGroups().map((g) => g.id);
+    // 처음 그룹의 기본값은 늘 지금 토큰에서 다시 받는다(저장한 기본값은 그때 토큰 값이라). 고른 색(picks)은 그대로 둔다.
+    for (const product of PRODUCTS) {
+      const savedGroup = saved.groups.find((g) => g.id === product.id);
+      if (!savedGroup) continue;
+      for (const family of savedGroup.families) {
+        const current = product.families.find((f) => f.family === family.name);
+        if (current) family.defaults = current.defaults;
+      }
+    }
+    return saved;
+  } catch { return null; }
+};
+let selected = null; // { family, grade }
+
+const group = () => workspace.groups.find((g) => g.id === workspace.activeGroup) ?? workspace.groups[0];
+const familyOf = (name) => group().families.find((f) => f.name === name);
+const defaultOf = (family, grade) => familyOf(family).defaults.find((d) => d.grade === grade);
+const defaultColorOf = (family, grade) => { const d = defaultOf(family, grade); return fitStep(d.C, d.h, grade); };
+const isNeutral = (family) => Math.max(...familyOf(family).defaults.map((d) => d.C)) < 0.04;
+const chromaLimit = (family, hue, grade) => Math.min(maxChroma(hue, grade), isNeutral(family) ? NEUTRAL_CAP : Infinity);
+const resolve = (entry, grade) => (entry.hex ? { hex: entry.hex, ...rgbToOklch(rgbOfHex(entry.hex)), typed: true } : fitStep(entry.C, entry.h, grade));
+const stateOf = (family, grade) => group().picks[family]?.[grade];
+const activeOf = (family, grade) => { const state = stateOf(family, grade); return state && state.active != null ? state.stack[state.active] : null; };
+const editOf = (family, grade) => activeOf(family, grade);
+// 슬라이더를 끄는 동안의 값(미리보기)이 있으면 그 단계는 미리보기 색을 보여 준다.
+const previewOf = (family, grade) => (preview && preview.group === group().id && preview.family === family && preview.grade === grade ? preview.entry : null);
+const colorOf = (family, grade) => { const entry = previewOf(family, grade) ?? activeOf(family, grade); return entry ? resolve(entry, grade) : defaultColorOf(family, grade); };
+
+// 바뀌었는지는 저장한 그룹 모양과 비교한다(되돌리면 다시 「저장됨」, 탭 이동은 변경이 아님).
+const isDirty = () => JSON.stringify(workspace.groups) !== savedSnapshot;
+const changed = () => { renderSaveState(); renderOutput(); renderLog(); };
+// 변경 기록 = 고른 색을 어디서든 다시 쓰는 목록(바탕 · 색 추가 · 적용 샘플). 그룹 하나에 묶지 않는다.
+// 적용된 색(hex)이 실제로 바뀐 때만 남긴다(후보만 쌓이고 적용이 그대로면 안 남김). 새 것이 앞.
+// 작업 공간과 따로 저장(자기 키, 바뀔 때마다 바로) — 「저장한 색 모두 지우기」 · 그룹 지우기와 무관하게 남는다.
+// 줄 모양: { t, kind, groupId, groupName, family, grade, from, to, fromEntry, toEntry } · 표시 줄: { t, kind: 'save' | 'reset' }
+const LOG_SIZE = 200;
+const LOG_KEY = `${STORAGE_SCOPE}palette-log-v2`;
+const isMarker = (item) => item.kind === 'save' || item.kind === 'reset';
+const readLog = () => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(LOG_KEY));
+    if (Array.isArray(saved)) return saved;
+  } catch {}
+  // 예전 저장본(palette-log-v1 = 그룹 id 별 목록)은 한 목록으로 합친다. 같은 시각의 표시 줄(그룹마다 하나씩 들어감)은 하나만.
+  try {
+    const byGroup = JSON.parse(localStorage.getItem(`${STORAGE_SCOPE}palette-log-v1`)) || {};
+    const merged = Object.entries(byGroup).flatMap(([groupId, items]) => items.map((item) => (isMarker(item) ? item : { groupId, ...item })));
+    const seen = new Set();
+    return merged.sort((a, b) => b.t - a.t).filter((item) => !isMarker(item) || (!seen.has(`${item.kind}${item.t}`) && seen.add(`${item.kind}${item.t}`))).slice(0, LOG_SIZE);
+  } catch { return []; }
+};
+let log = readLog();
+const writeLog = () => { try { localStorage.setItem(LOG_KEY, JSON.stringify(log)); } catch {} };
+const addMarker = (kind, t = Date.now()) => {
+  if (log.length && !isMarker(log[0])) log = [{ t, kind }, ...log].slice(0, LOG_SIZE);
+};
+const addLog = (item) => {
+  log = [{ t: Date.now(), groupId: group().id, groupName: group().name, ...item }, ...log].slice(0, LOG_SIZE);
+  writeLog();
+};
+// 기록 줄의 그룹 · 색이 지금 작업 공간에 있는지(없으면 이동 · 되돌리기는 못 하고 색은 그대로 쓸 수 있다)
+const logGroupOf = (item) => workspace.groups.find((g) => g.id === item.groupId);
+const logGroupName = (item) => logGroupOf(item)?.name ?? item.groupName ?? TEXT.group.removed;
+const logReachable = (item) => !!logGroupOf(item)?.families.some((f) => f.name === item.family);
+const updateState = (family, grade, change, kind) => {
+  const before = colorOf(family, grade).hex;
+  const beforeEntry = activeOf(family, grade);
+  const picks = group().picks;
+  picks[family] ??= {};
+  const state = picks[family][grade] ?? { stack: [], active: null };
+  change(state);
+  if (state.stack.length) picks[family][grade] = state; else delete picks[family][grade];
+  if (!Object.keys(picks[family]).length) delete picks[family];
+  const after = colorOf(family, grade).hex;
+  if (after !== before) addLog({ kind, family, grade, from: before, to: after, fromEntry: beforeEntry, toEntry: activeOf(family, grade) });
+  changed();
+};
+// 새 후보는 맨 앞에 넣고 적용한다. 넘치면 가장 오래된 것을 뺀다.
+const pushCandidate = (family, grade, entry, kind = entry.hex ? 'hex' : 'slider') => updateState(family, grade, (state) => {
+  state.stack.unshift(entry);
+  state.stack = state.stack.slice(0, STACK_SIZE);
+  state.active = 0;
+}, kind);
+
+// 색 하나(시드)에서 단계 5 ~ 95 기본값: 색조 = 시드 색조, 채도 = 시드 채도(단계마다 낼 수 있는 만큼만).
+const familyFromSeed = (name, hex) => {
+  const seed = rgbToOklch(rgbOfHex(hex));
+  return { name, seed: hex, defaults: STEPS.map((g) => ({ grade: g, C: +seed.C.toFixed(4), h: +seed.h.toFixed(1) })) };
+};
+const cleanName = (raw) => raw.trim().replace(/\s+/g, '-');
+
+let workspace = readSaved() ?? initialWorkspace();
+// 예전 저장본은 기록을 그룹 안에 두었다 → 한 번 옮기고 그룹에서는 뺀다.
+for (const g of workspace.groups) if (g.log) { log.push(...g.log.map((item) => (isMarker(item) ? item : { groupId: g.id, groupName: g.name, ...item }))); delete g.log; }
+log = log.sort((a, b) => b.t - a.t).slice(0, LOG_SIZE);
+writeLog();
+let savedSnapshot = JSON.stringify(workspace.groups);
+
+// ---- 공통 ----
+const $ = (id) => document.getElementById(id);
+const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const toast = (text) => { const t = $('toast'); t.textContent = text; t.classList.add('on'); clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove('on'), 1600); };
+const copy = (text) => navigator.clipboard?.writeText(text).then(() => toast(fill(TEXT.common.copied, { text })), () => toast(TEXT.common.copyFailed));
+const textColorOn = (hex) => (contrastOnWhite(hex) >= 4.5 ? '#FFFFFF' : '#000000');
+// OKLCH 표기 한 가지: OKLCH [ L 0.430 C 0.155 H 311 ] — 편집 칸 · 단계 칸 · 칩 · 내보내기 모두
+const oklchText = (color) => fill(TEXT.common.oklch, { L: color.L.toFixed(3), C: color.C.toFixed(3), H: Math.round(color.h) });
+// ---- 팔레트 바탕 ----
+// 단계 숫자의 뜻(흰 바탕 대비 21^(g/100))은 그대로. 바탕을 바꾸면 그 바탕과의 대비 · 기준선 자리만 다시 쓴다(색은 다시 만들지 않는다).
+// 바탕은 보는 사람의 편의 설정이라 작업 공간과 따로 이 브라우저에만 둔다.
+// 바탕은 그룹마다 따로 — 한 그룹에서 바꾼 바탕이 다른 그룹에 걸리지 않는다. 모양: { [그룹 id]: { hex, name } }
+// (예전 palette-bg-v1 은 모든 그룹에 걸리던 값 하나라 옮기지 않는다 — 모든 그룹이 흰 바탕에서 시작.)
+const BG_KEY = `${STORAGE_SCOPE}palette-bg-v2`;
+const WHITE = '#FFFFFF';
+const backgrounds = (() => { try { return JSON.parse(localStorage.getItem(BG_KEY)) || {}; } catch { return {}; } })();
+const writeBackgrounds = () => {
+  // 지금 작업 공간에 없는 그룹의 바탕은 버린다.
+  for (const id of Object.keys(backgrounds)) if (!workspace.groups.some((g) => g.id === id)) delete backgrounds[id];
+  try { localStorage.setItem(BG_KEY, JSON.stringify(backgrounds)); } catch {}
+};
+let background = WHITE;
+// 단계 칸에서 고른 바탕이면 그 토큰 이름도 함께 보여 준다(예: gray-95).
+let backgroundName = '';
+// 지금 그룹의 바탕을 꺼낸다(그룹을 바꿀 때마다).
+const loadBackground = () => {
+  const saved = backgrounds[group().id];
+  background = /^#[0-9A-F]{6}$/.test(saved?.hex ?? '') ? saved.hex : WHITE;
+  backgroundName = saved?.name ?? '';
+};
+loadBackground();
+const isWhiteBg = () => background === WHITE;
+const backgroundY = () => luminance(rgbOfHex(background));
+const ratioOf = (y1, y2) => (Math.max(y1, y2) + 0.05) / (Math.min(y1, y2) + 0.05);
+const contrastOnBg = (hex) => ratioOf(luminance(rgbOfHex(hex)), backgroundY());
+// 단계 g 의 색은 모두 휘도가 같다(대비로 맞췄으므로) → 단계만으로 바탕 대비가 정해진다.
+const gradeContrastOnBg = (g) => ratioOf(targetLuminance(g), backgroundY());
+const gradeOfLuminance = (y) => (100 * Math.log(1.05 / (y + 0.05))) / Math.log(21);
+// 바탕과의 대비가 k 가 되는 단계: 바탕보다 어두운 쪽 · 밝은 쪽 각각(있으면).
+const gradesAtContrast = (k) => {
+  const yb = backgroundY();
+  const darker = (yb + 0.05) / k - 0.05;
+  const lighter = k * (yb + 0.05) - 0.05;
+  return [darker >= 0 ? gradeOfLuminance(darker) : null, lighter <= 1 ? gradeOfLuminance(lighter) : null].filter((g) => g != null);
+};
+// 바탕 위 글자 · 선 색: 바탕에 더 잘 보이는 쪽(검정 · 흰색 대비 비교)
+const surfaceTone = () => {
+  const yb = backgroundY();
+  const dark = ratioOf(yb, 0) < ratioOf(yb, 1); // 흰 글자가 더 잘 보이면 어두운 바탕
+  return dark
+    ? { ink: '#F1F3F5', sub: '#B8BEC4', guide: '#FF8A8E', recommend: '#E3B341', line: 'rgba(255,255,255,.18)' }
+    : { ink: '#14181B', sub: '#5B6166', guide: '#C2272D', recommend: '#A16207', line: 'rgba(0,0,0,.12)' };
+};
+const bgName = () => (isWhiteBg() ? TEXT.surface.whiteName : fill(backgroundName ? TEXT.surface.named : TEXT.surface.plain, { name: backgroundName, hex: background }));
+const stepTitle = (family, grade, color) => [
+  fill(TEXT.palette.stepTitle, { name: `${family}-${grade}`, hex: color.hex, contrast: contrastOnWhite(color.hex).toFixed(2), target: targetContrast(grade).toFixed(2) }),
+  isWhiteBg() ? '' : fill(TEXT.palette.stepOnSurface, { surface: bgName(), contrast: contrastOnBg(color.hex).toFixed(2) }),
+  fill(TEXT.palette.stepOklch, { oklch: oklchText(color) }),
+  editOf(family, grade) ? TEXT.palette.stepPicked : '',
+].join('');
+
+// ---- 그룹 탭 ----
+const renderTabs = () => {
+  const builtin = new Set(PRODUCTS.map((p) => p.id));
+  $('tabs').innerHTML = workspace.groups.map((g) => {
+    const active = g.id === group().id;
+    const name = escapeHtml(g.name);
+    const close = builtin.has(g.id) ? '' : `<button type="button" class="tab-close" data-close="${g.id}" aria-label="${fill(TEXT.group.removeLabel, { name })}" title="${TEXT.group.remove}">✕</button>`;
+    return `<div class="tab" data-active="${active}"><button type="button" role="tab" class="tab-name" data-group="${g.id}" aria-selected="${active}" tabindex="${active ? 0 : -1}">${name}</button>${close}</div>`;
+  }).join('');
+};
+// 그룹 = 적용 구역. 팔레트 배경은 그룹마다 따로라 바꿀 때 그 그룹 것으로 갈아 끼운다.
+const switchGroup = (id) => {
+  workspace.activeGroup = id;
+  loadBackground();
+  renderBackgroundControls();
+  changed();
+  renderTabs();
+  const first = group().families[0];
+  if (first) select(first.name, 50); else { selected = null; renderFamilies(); renderEditor(); }
+};
+
+// ---- 팔레트: 하나의 그리드 ----
+// 40 칸(한 칸 2.5%). 단계 g 칸 · 축 글자 g 는 g/2.5 번 선에서 두 칸 — 가운데가 g%. 띠 · 기준선은 전체 폭(0 ~ 100%).
+const GRID_COLUMNS = 40;
+const spanAt = (g) => {
+  if (g <= 0) return 'grid-column:1 / span 2;justify-self:start';
+  if (g >= 100) return `grid-column:${GRID_COLUMNS - 1} / span 2;justify-self:end`;
+  return `grid-column:${g / 2.5} / span 2`;
+};
+const AXIS_GRADES = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+const contrastText = (value) => (Math.abs(value - Math.round(value)) < 0.005 && (Math.round(value) === 1 || Math.round(value) === 21) ? String(Math.round(value)) : value >= 10 ? value.toFixed(1) : value.toFixed(2));
+// 기준선: 3:1 · 4.5:1 = 최소(빨강), 7:1 = 권장(AAA, 호박색). 바탕과의 대비가 그 값이 되는 단계 자리(바탕 양쪽에 있으면 둘 다).
+const GUIDES = [{ k: 3, cls: '' }, { k: 4.5, cls: '' }, { k: 7, cls: 'recommend' }];
+const guideMarks = () => GUIDES.flatMap(({ k, cls }) => gradesAtContrast(k).map((g) => ({ k, cls, g })));
+const guides = () => guideMarks().map(({ k, cls, g }) => `<span class="pg-guide ${cls}" style="left:${g.toFixed(2)}%" title="${fill(cls ? TEXT.palette.guideRecommendTitle : TEXT.palette.guideTitle, { ratio: k, grade: g.toFixed(1) })}"></span>`).join('');
+// 줄 번호를 매겨 같은 줄에 겹치는 것(대비 띠 바탕 + 글자)을 한 줄에 둔다.
+const axisRows = (row) => [
+  `<div class="pg-caption" style="grid-row:${row}"><span class="pg-stick">${fill(TEXT.palette.axisCaption, { surface: bgName() })}</span></div>`,
+  ...AXIS_GRADES.map((g) => `<span class="pg-grade" style="grid-row:${row + 1};${spanAt(g)}">${g}</span>`),
+  `<div class="pg-contrast-bg" style="grid-row:${row + 2}" aria-hidden="true"></div>`,
+  ...AXIS_GRADES.map((g) => `<span class="pg-contrast" style="grid-row:${row + 2};${spanAt(g)}" title="${fill(TEXT.palette.axisTitle, { grade: g, surface: bgName(), contrast: gradeContrastOnBg(g).toFixed(2) })}">${contrastText(gradeContrastOnBg(g))}</span>`),
+  `<div class="pg-keys" style="grid-row:${row + 3}">${guideMarks().map(({ k, cls, g }) => `<span class="${cls}" style="left:${g.toFixed(2)}%" title="${fill(TEXT.palette.keyTitle, { grade: g.toFixed(1) })}">${fill(TEXT.palette.ratio, { ratio: k })}</span>`).join('')}</div>`,
+].join('');
+const familyRows = (f, row) => {
+  const colors = f.defaults.map((d) => ({ grade: d.grade, ...colorOf(f.name, d.grade) }));
+  const gradient = `linear-gradient(90deg, #FFFFFF 0%, ${colors.map((c) => `${c.hex} ${c.grade}%`).join(', ')}, #000000 100%)`;
+  const name = escapeHtml(f.name);
+  const steps = colors.map((c) => {
+    const pressed = selected && selected.family === f.name && selected.grade === c.grade;
+    const title = escapeHtml(stepTitle(f.name, c.grade, c));
+    return `<button type="button" class="step${editOf(f.name, c.grade) ? ' edited' : ''}${contrastOnBg(c.hex) < 3 ? ' low-edge' : ''}" style="grid-row:${row + 2};${spanAt(c.grade)};--c:${c.hex};--t:${textColorOn(c.hex)}" data-family="${name}" data-grade="${c.grade}" aria-pressed="${pressed}" title="${title}" aria-label="${title.replace(/\n/g, ' · ')}">${c.grade}</button>`;
+  }).join('');
+  return `<div class="pg-name" style="grid-row:${row}"><div class="pg-stick"><span>${name}</span><button type="button" class="fname-close" data-remove="${name}" aria-label="${fill(TEXT.palette.removeColorLabel, { name })}" title="${TEXT.palette.removeColor}">✕</button></div></div>
+    <div class="pg-bar" style="grid-row:${row + 1};background:${gradient}">${guides()}</div>
+    ${steps}`;
+};
+const renderFamilies = () => {
+  const active = document.activeElement;
+  const focused = active?.dataset?.grade ? { family: active.dataset.family, grade: active.dataset.grade } : null;
+  const families = group().families;
+  // 그리드 하나: 축 1 ~ 4 줄, 색마다 3 줄(5 부터). 바탕은 팔레트 줄 영역에만 — 바탕 칸 하나를 그 줄 범위에 깐다.
+  // 바탕 위 글자색 변수(--pg-*)는 그리드에 걸지만 축 요소는 카드 색만 쓴다(CSS).
+  const tone = surfaceTone();
+  const grid = $('families').style;
+  grid.setProperty('--pg-bg', background);
+  for (const [key, value] of Object.entries(tone)) grid.setProperty(`--pg-${key}`, value);
+  const AXIS_ROWS = 4, FIRST_ROW = AXIS_ROWS + 1, ROWS_PER_FAMILY = 3;
+  const surfaceBg = `<div class="pg-surface-bg" style="grid-row:${FIRST_ROW} / ${FIRST_ROW + families.length * ROWS_PER_FAMILY}" aria-hidden="true"></div>`;
+  $('families').hidden = !families.length;
+  $('families').innerHTML = families.length
+    ? axisRows(1) + surfaceBg + families.map((f, i) => familyRows(f, FIRST_ROW + i * ROWS_PER_FAMILY)).join('')
+    : '';
+  $('emptyPalette').hidden = families.length > 0;
+  if (focused) [...document.querySelectorAll('.step')].find((s) => s.dataset.family === focused.family && s.dataset.grade === focused.grade)?.focus();
+  // buildLanes(); // 이름 줄 방식(아래 주석)을 쓸 때만
+};
+
+// ---- 가로로 밀어도 이름이 왼쪽에 붙는 방법: 지금은 CSS position: sticky(.pg-stick) ----
+// 아래는 비교해 본 「이름 줄 scrollLeft」 방식(2026-12-01 — sticky 로 되돌리고 주석으로 보관).
+// 되살리려면: 이 주석을 풀고, renderFamilies 의 buildLanes() 와 tail 의 이름 줄 이벤트 주석을 풀고, CSS 의 이름 줄 주석을 푼다.
+/*
+// ---- 가로로 밀어도 이름이 왼쪽에 붙는 방법 ----
+// 'sticky' = CSS position: sticky(스크립트 없음). 'lane' = 이름 줄 scrollLeft 방식(비교용, 지금 켬).
+// lane: 이름을 스크롤 영역 밖의 줄(overflow: hidden)로 옮겨 두고, 본문을 S 만큼 밀면 그 줄의 scrollLeft = min(S, x0).
+//   S < x0 → 본문과 함께 움직이다 자기 자리로 돌아옴(떨어짐), S ≥ x0 → 화면 위치 0 에 머묾(붙음). x0 = 이름의 원래 자리.
+const STICK_MODE = 'lane';
+let lanes = [];
+const syncLanes = () => {
+  const s = document.querySelector('.palette-scroll').scrollLeft;
+  for (const { lane, x0 } of lanes) lane.scrollLeft = Math.min(s, x0);
+};
+const buildLanes = () => {
+  const frame = document.querySelector('.palette-frame');
+  const scroller = frame.querySelector('.palette-scroll');
+  frame.dataset.stick = STICK_MODE;
+  frame.querySelector('.lane-layer')?.remove();
+  lanes = [];
+  if (STICK_MODE !== 'lane') return;
+  const layer = document.createElement('div');
+  layer.className = 'lane-layer';
+  const frameTop = frame.getBoundingClientRect().top;
+  for (const source of scroller.querySelectorAll('.pg-stick')) {
+    const row = source.parentElement; // 이름 행(또는 캡션 행): 높이 · 세로 자리만 빌려 준다
+    const rowBox = row.getBoundingClientRect();
+    const sourceBox = source.getBoundingClientRect();
+    const lane = document.createElement('div');
+    lane.className = `lane ${row.classList[0]}`; // 글자 모양(이름 · 캡션)은 원래 행 클래스를 그대로 쓴다
+    lane.style.top = `${sourceBox.top - frameTop}px`;
+    lane.style.height = `${sourceBox.height}px`;
+    const track = document.createElement('div');
+    track.className = 'lane-track';
+    track.style.width = `${scroller.scrollWidth}px`;
+    const x0 = sourceBox.left - rowBox.left; // 행 안에서의 원래 자리(이 팔레트는 0)
+    const label = source.cloneNode(true);
+    label.style.marginLeft = `${x0}px`;
+    track.append(label);
+    lane.append(track);
+    layer.append(lane);
+    lanes.push({ lane, x0 });
+  }
+  frame.append(layer);
+  syncLanes();
+};
+*/
+
+
+// ---- 선택 색상 영역 ----
+// 띠: 그 단계 대비 · 그 색조에서 채도 0 ~ 최대를 가로로 편다.
+const renderStrip = (hue, grade, limit) => {
+  const canvas = $('strip'), width = canvas.width;
+  const context = canvas.getContext('2d');
+  const targetY = targetLuminance(grade);
+  for (let x = 0; x < width; x++) {
+    const C = (limit * x) / (width - 1);
+    context.fillStyle = hexOf(oklchToRgb(solveLightness(C, hue, targetY, 24), C, hue));
+    context.fillRect(x, 0, 1, canvas.height);
+  }
+};
+// 대비 칸: 값 + 실제 단계. 단계 자리에서 2.5 넘게 벗어나거나 기준 미달이면 경고.
+const contrastCell = (label, color, grade) => {
+  if (!color) return `<span class="cmp-name">${label}</span><b>—</b>`;
+  const contrast = contrastOnWhite(color.hex);
+  const actual = gradeOfContrast(contrast);
+  const below = (grade >= 50 && contrast < 4.5) || (grade >= 40 && contrast < 3);
+  const off = Math.abs(actual - grade) > 2.5;
+  const note = below ? TEXT.compare.below : off ? fill(TEXT.compare.offGrade, { grade: actual.toFixed(1) }) : '';
+  const onBg = isWhiteBg() ? '' : `<small>${fill(TEXT.surface.contrast, { contrast: contrastOnBg(color.hex).toFixed(2) })}</small>`;
+  return `<span class="cmp-name">${label}</span><b class="${below || off ? 'warn' : ''}">${contrast.toFixed(2)}</b>${note ? `<small class="warn">${note}</small>` : ''}${onBg}`;
+};
+// hex 표시는 어디서나 이것 하나: 밑줄 텍스트 버튼, 누르면 복사(아래 문서 클릭에서 data-copy 로 받는다).
+const hexLink = (hex) => `<button type="button" class="hex-link" data-copy="${hex}" title="${fill(TEXT.common.copyHex, { hex })}">${hex}</button>`;
+// 색 칩: 칩 전체를 덮는 투명 「적용」 단추(apply = { label, data }) + 그 위 hex 복사 단추.
+const chip = (color, { apply, pressed, extra = '' }) => `<button type="button" class="cand-apply" ${apply.data} aria-pressed="${pressed}" aria-label="${apply.label}${pressed ? TEXT.compare.applied : ''}" title="${oklchText(color)}"></button><span class="sw" style="background:${color.hex}"></span><span class="cand-text">${hexLink(color.hex)}<small>${fill(TEXT.compare.ratio, { contrast: contrastOnWhite(color.hex).toFixed(2) })}${isWhiteBg() ? '' : ` · ${fill(TEXT.surface.contrast, { contrast: contrastOnBg(color.hex).toFixed(2) })}`}${extra}</small></span>`;
+// 견본 셋(본문 · 버튼 · 아이콘). 각 견본 아래에 그 견본의 설정값과 APCA Lc 를 적는다(renderSampleMeta).
+const sample = (color) => color
+  ? [
+      `<span class="s-text" style="background:${background};color:${color.hex}" title="${fill(TEXT.sample.surfaceTitle, { surface: bgName(), contrast: contrastOnBg(color.hex).toFixed(2) })}">${TEXT.sample.text}</span>`,
+      `<span class="s-fill" style="background:${color.hex}">${TEXT.sample.fill}</span>`,
+      `<span class="s-line" style="background:${background};border-color:${color.hex};color:${color.hex}">${TEXT.sample.line}</span>`,
+    ].map((swatch) => `<div class="sample-item">${swatch}<small class="sample-meta"></small><small class="sample-judge"></small></div>`).join('')
+  : `<span class="s-empty">${TEXT.sample.empty}</span>`;
+// 설정값은 글로 따로 두지 않고 견본의 실제 계산된 스타일에서 읽는다 — 견본 CSS 를 바꾸면 표시도 따라간다.
+const hexOfCss = (value) => hexOf((value.match(/[\d.]+/g) ?? ['0', '0', '0']).slice(0, 3).map((part) => Number(part) / 255));
+const renderSampleMeta = (container) => {
+  for (const item of container.querySelectorAll('.sample-item')) {
+    const swatch = item.firstElementChild;
+    const style = getComputedStyle(swatch);
+    const text = hexOfCss(style.color), surface = hexOfCss(style.backgroundColor);
+    const lc = apcaLc(text, surface);
+    const values = {
+      size: parseFloat(style.fontSize),
+      weight: style.fontWeight,
+      line: parseFloat(style.borderTopWidth),
+      text,
+      surface,
+      lc: Math.abs(lc).toFixed(1),
+      polarity: lc < 0 ? TEXT.sample.reverse : '',
+    };
+    const isLine = swatch.classList.contains('s-line');
+    const meta = item.querySelector('.sample-meta');
+    meta.textContent = fill(isLine ? TEXT.sample.metaLine : TEXT.sample.metaText, values);
+    meta.title = fill(TEXT.sample.metaTitle, { lc: lc.toFixed(1) });
+    // 판정: 이 Lc · 이 굵기에서 APCA 조회표가 허용하는 최소 글 크기와 견본 글 크기를 견준다(선은 조회표 대상이 아니라 글자만).
+    const judge = item.querySelector('.sample-judge');
+    const need = apcaMinFontSize(lc, Number(values.weight));
+    const minLc = apcaMinLc(values.size, Number(values.weight));
+    const pass = need < APCA_NON_TEXT && need <= values.size;
+    const judgement = need === APCA_TOO_LOW ? TEXT.sample.judgeTooLow
+      : need === APCA_NON_TEXT ? TEXT.sample.judgeNonText
+      : fill(pass ? TEXT.sample.judgePass : TEXT.sample.judgeFail, { need, size: values.size, minLc: minLc ?? TEXT.sample.judgeNoLc });
+    judge.textContent = judgement + (isLine ? TEXT.sample.judgeLineNote : '');
+    judge.classList.toggle('warn', !pass);
+    judge.title = fill(TEXT.sample.judgeTitle, { lc: Math.abs(lc).toFixed(1), weight: values.weight, need: need < APCA_NON_TEXT ? fill(TEXT.sample.judgeNeedPx, { need }) : TEXT.sample.judgeNeedNone, size: values.size, minLc: minLc ?? TEXT.sample.judgeNoLc });
+  }
+};
+
+const renderEditor = () => {
+  $('editor').dataset.empty = String(!selected);
+  $('sampleCard').hidden = !selected;
+  if (!selected) return;
+  const { family, grade } = selected;
+  const state = stateOf(family, grade);
+  const active = activeOf(family, grade);
+  const color = colorOf(family, grade);
+  const base = defaultOf(family, grade);
+  const baseColor = defaultColorOf(family, grade);
+  const picked = active ? resolve(active, grade) : null;
+  const limit = chromaLimit(family, base.h, grade);
+  // 1 줄: 토큰 이름 | HEX | OKLCH (지금 적용된 색)
+  $('editorTitle').textContent = `${family}-${grade}`;
+  $('selHex').textContent = color.hex;
+  $('selHex').title = fill(TEXT.common.copyHex, { hex: color.hex });
+  $('selHex').dataset.copy = color.hex;
+  $('selOklch').textContent = oklchText(color);
+  $('selTarget').textContent = fill(TEXT.editor.target, { contrast: targetContrast(grade).toFixed(2), state: active ? TEXT.editor.pickedActive : TEXT.editor.baseActive });
+  // 채도 슬라이더
+  renderStrip(base.h, grade, limit);
+  const slider = $('chroma');
+  slider.max = limit.toFixed(4);
+  slider.value = Math.min(color.C, limit).toFixed(4);
+  const chroma = { value: color.C.toFixed(3), max: limit.toFixed(3) };
+  slider.setAttribute('aria-valuetext', fill(TEXT.editor.chromaValueText, chroma));
+  $('chromaValue').textContent = fill(TEXT.editor.chromaValue, chroma);
+  $('baseMark').style.left = `${limit > 0 ? (baseColor.C / limit) * 100 : 0}%`;
+  // 2 줄: 대비 | 기본값 색
+  $('baseContrast').innerHTML = contrastCell(TEXT.compare.base, baseColor, grade);
+  $('baseChip').innerHTML = chip(baseColor, { apply: { label: fill(TEXT.compare.applyBase, { hex: baseColor.hex }), data: 'data-base' }, pressed: !active });
+  $('baseChip').dataset.applied = String(!active);
+  // 3 줄: 대비 | 선택한 색 스택 | hex 입력
+  $('pickContrast').innerHTML = contrastCell(TEXT.compare.pick, picked, grade);
+  const stack = state?.stack ?? [];
+  $('stack').innerHTML = Array.from({ length: STACK_SIZE }, (_, i) => {
+    const entry = stack[i];
+    if (!entry) return `<span class="slot empty" aria-hidden="true"></span>`;
+    const c = resolve(entry, grade);
+    const pressed = state.active === i;
+    const label = fill(TEXT.compare.applyPick, { hex: c.hex }) + (c.typed ? TEXT.compare.typed : '');
+    return `<div class="slot cand" data-applied="${pressed}">${chip(c, { apply: { label, data: `data-index="${i}"` }, pressed, extra: c.typed ? TEXT.compare.typedShort : '' })}</div>`;
+  }).join('');
+  // 4 줄: 버튼
+  $('clearPicks').disabled = !stack.length;
+  // 샘플
+  $('sampleBase').innerHTML = sample(baseColor);
+  $('samplePick').innerHTML = sample(picked);
+  renderSampleMeta($('sampleCard'));
+};
+
+const select = (family, grade) => {
+  selected = { family, grade };
+  cancelPreview();
+  $('hexInput').value = '';
+  $('hexInput').removeAttribute('aria-invalid');
+  $('hexError').textContent = '';
+  renderFamilies();
+  renderEditor();
+};
+const refresh = () => { renderFamilies(); renderEditor(); };
+
+// 슬라이더: 끄는 동안(input)은 미리보기만 바꾸고, 놓을 때(pointerup · 키를 뗄 때 keyup) 후보 하나를 스택에 넣는다.
+// pointercancel(브라우저가 끌기를 가로챔 — 스크롤 등)은 넣지 않고 미리보기를 버린다.
+let preview = null; // { group, family, grade, entry }
+const cancelPreview = () => { preview = null; };
+const slide = (C) => {
+  if (!selected) return;
+  const { family, grade } = selected;
+  const base = defaultOf(family, grade);
+  preview = { group: group().id, family, grade, entry: { C: +Math.max(0, Math.min(chromaLimit(family, base.h, grade), C)).toFixed(4), h: base.h } };
+  refresh();
+};
+const commitPreview = () => {
+  if (!preview) return;
+  const { family, grade, entry } = preview;
+  preview = null;
+  if (familyOf(family)) pushCandidate(family, grade, entry);
+  refresh();
+};
+
+const addHex = (raw) => {
+  if (!selected) return;
+  const value = raw.trim().replace(/^#?/, '#').toUpperCase();
+  if (!/^#[0-9A-F]{6}$/.test(value)) {
+    $('hexInput').setAttribute('aria-invalid', 'true');
+    $('hexError').textContent = TEXT.compare.hexInvalid;
+    return;
+  }
+  $('hexInput').removeAttribute('aria-invalid');
+  $('hexError').textContent = '';
+  $('hexInput').value = '';
+  cancelPreview();
+  pushCandidate(selected.family, selected.grade, { hex: value });
+  refresh();
+};
+
+
+// ---- 변경 기록 목록 ----
+// 시각: 연월일 + 시각, 브라우저 toLocaleString() 그대로(예: 2026. 12. 2. 오후 4:53:12)
+const clock = (t) => new Date(t).toLocaleString();
+// 모든 그룹의 기록이 한 목록. 숫자 n = 마지막 저장 뒤 바뀐 수.
+// 줄마다 바꾼 색(→ 오른쪽)을 꺼내 쓰는 단추: 팔레트 배경 · 새 팔레트 색 · 비교 색(고른 단계에 추가). 그룹 · 색을 지웠어도 색은 쓸 수 있다.
+const LOG_USES = [
+  { use: 'surface', label: TEXT.log.useSurface, title: TEXT.log.useSurfaceTitle },
+  { use: 'newColor', label: TEXT.log.useNewColor, title: TEXT.log.useNewColorTitle },
+  { use: 'compare', label: TEXT.log.useCompare, title: TEXT.log.useCompareTitle },
+];
+const renderLog = () => {
+  const unsaved = log.findIndex(isMarker);
+  const count = unsaved < 0 ? log.length : unsaved;
+  $('logCount').textContent = String(count);
+  $('logToggle').title = fill(TEXT.log.toggleTitle, { count });
+  $('logGroup').textContent = fill(TEXT.log.summary, { count, limit: LOG_SIZE });
+  $('logEmpty').hidden = log.length > 0;
+  $('logList').innerHTML = log.map((item, i) => {
+    if (item.kind === 'save') return `<li class="log-save"><span>${clock(item.t)}</span><b>${TEXT.log.saveMark}</b></li>`;
+    if (item.kind === 'reset') return `<li class="log-save reset"><span>${clock(item.t)}</span><b>${TEXT.log.clearMark}</b></li>`;
+    const name = escapeHtml(`${item.family}-${item.grade}`);
+    const groupName = escapeHtml(logGroupName(item));
+    const reachable = logReachable(item);
+    const kind = TEXT.log.kind[item.kind] ?? '';
+    const uses = LOG_USES.map(({ use, label, title }) => `<button type="button" class="btn small" data-use="${use}" data-i="${i}" title="${fill(title, { hex: item.to })}">${label}</button>`).join('');
+    return `<li class="log-item">
+      <button type="button" class="log-go" data-go="${i}" ${reachable ? '' : 'disabled'} aria-label="${fill(TEXT.log.goLabel, { group: groupName, name, from: item.from, to: item.to, kind, time: clock(item.t) })}">
+        <time>${clock(item.t)}</time><span class="log-group">${groupName}</span><b>${name}</b>
+        <span class="log-swatches"><span class="sw" style="background:${item.from}"></span><span class="mono">${item.from}</span><span aria-hidden="true">→</span><span class="sw" style="background:${item.to}"></span><span class="mono">${item.to}</span></span>
+        <small>${fill(TEXT.log.detail, { contrast: contrastOnWhite(item.to).toFixed(2), kind })}${reachable ? '' : TEXT.log.removedColor}</small>
+      </button>
+      <span class="log-use" role="group" aria-label="${fill(TEXT.log.use, { hex: item.to })}">
+        ${uses}
+      </span>
+    </li>`;
+  }).join('');
+};
+// ---- 내보내기: 지금 그룹의 팔레트 ----
+const paletteRows = () => group().families.map((f) => ({
+  name: f.name,
+  seed: f.seed,
+  steps: f.defaults.map((d) => {
+    const color = colorOf(f.name, d.grade);
+    return { grade: d.grade, ...color, contrast: contrastOnWhite(color.hex), picked: !!editOf(f.name, d.grade) };
+  }),
+}));
+const exportMd = () => {
+  const lines = [fill(TEXT.export.mdTitle, { group: group().name }), '', TEXT.export.mdRule, ''];
+  for (const f of paletteRows()) {
+    lines.push(fill(f.seed ? TEXT.export.mdFamilySeed : TEXT.export.mdFamily, { name: f.name, seed: f.seed }), '', TEXT.export.mdHead, '|---|---|---|---|---|');
+    for (const s of f.steps) lines.push(`| ${f.name}-${s.grade} | \`${s.hex}\` | ${s.contrast.toFixed(2)} | ${oklchText(s)} | ${s.picked ? (s.typed ? TEXT.export.mdTyped : TEXT.export.mdPicked) : ''} |`);
+    lines.push('');
+  }
+  return lines.join('\n');
+};
+const exportJson = () => JSON.stringify({
+  group: group().name,
+  rule: 'contrast on white = 21^(grade/100)', // copy-ok: 계약 값 설명
+  palette: Object.fromEntries(paletteRows().map((f) => [f.name, {
+    ...(f.seed ? { seed: f.seed } : {}),
+    steps: Object.fromEntries(f.steps.map((s) => [s.grade, { hex: s.hex, contrast: +s.contrast.toFixed(3), L: +s.L.toFixed(4), C: +s.C.toFixed(4), h: +s.h.toFixed(1), picked: s.picked, ...(s.typed ? { typed: true } : {}) }])),
+  }])),
+}, null, 2);
+const renderOutput = () => {
+  const format = $('exportFormat').value;
+  const output = $('output');
+  if (!format) { output.hidden = true; $('exportNote').textContent = ''; return; }
+  output.hidden = false;
+  output.value = format === 'md' ? exportMd() : exportJson();
+  $('exportNote').textContent = fill(TEXT.export.note, { group: group().name, count: group().families.length });
+};
+
+// ---- 저장 ----
+const renderSaveState = () => {
+  const dirty = isDirty();
+  $('saveState').textContent = dirty ? TEXT.workspace.dirty : TEXT.workspace.saved;
+  $('saveState').classList.toggle('dirty', dirty);
+};
+const save = () => {
+  const t = Date.now();
+  addMarker('save', t);
+  writeLog();
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(workspace));
+    savedSnapshot = JSON.stringify(workspace.groups);
+    renderSaveState();
+    renderLog();
+    toast(TEXT.workspace.savedToast);
+  } catch { toast(TEXT.workspace.saveFailed); }
+};
+
+// ---- 이벤트 ----
+$('tabs').addEventListener('click', (event) => {
+  const close = event.target.closest('[data-close]');
+  if (close) {
+    const target = workspace.groups.find((g) => g.id === close.dataset.close);
+    if (!target || !confirm(fill(TEXT.group.removeConfirm, { name: target.name }))) return;
+    workspace.groups = workspace.groups.filter((g) => g !== target);
+    if (workspace.activeGroup === target.id) workspace.activeGroup = workspace.groups[0].id;
+    switchGroup(workspace.activeGroup);
+    return;
+  }
+  const tab = event.target.closest('[data-group]');
+  if (tab) switchGroup(tab.dataset.group);
+});
+$('tabs').addEventListener('keydown', (event) => {
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+  const ids = workspace.groups.map((g) => g.id);
+  const next = ids[(ids.indexOf(group().id) + (event.key === 'ArrowRight' ? 1 : ids.length - 1)) % ids.length];
+  switchGroup(next);
+  document.querySelector(`[data-group="${next}"]`)?.focus();
+});
+$('groupAdd').addEventListener('click', () => { $('groupForm').hidden = false; $('groupAdd').hidden = true; $('groupName').value = ''; $('groupName').focus(); });
+const closeGroupForm = () => { $('groupForm').hidden = true; $('groupAdd').hidden = false; $('groupAdd').focus(); };
+$('groupCancel').addEventListener('click', closeGroupForm);
+$('groupName').addEventListener('keydown', (event) => { if (event.key === 'Escape') closeGroupForm(); });
+$('groupForm').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const name = $('groupName').value.trim();
+  if (!name) { $('groupName').focus(); return; }
+  const id = `g-${Date.now().toString(36)}`;
+  workspace.groups.push({ id, name, families: [], picks: {} });
+  closeGroupForm();
+  switchGroup(id);
+  $('seedHex').focus();
+});
+
+$('families').addEventListener('click', (event) => {
+  const remove = event.target.closest('[data-remove]');
+  if (remove) {
+    const name = remove.dataset.remove;
+    if (!confirm(fill(TEXT.palette.removeColorConfirm, { name }))) return;
+    const g = group();
+    g.families = g.families.filter((f) => f.name !== name);
+    delete g.picks[name];
+    changed();
+    const first = g.families[0];
+    if (selected?.family === name) { if (first) select(first.name, 50); else { selected = null; refresh(); } } else refresh();
+    return;
+  }
+  const step = event.target.closest('.step');
+  // 시트가 열려 있으면 편집 칸이 시트에 가리지 않게 끌어올린다(시트 높이만큼 scroll-margin).
+  if (step) { select(step.dataset.family, Number(step.dataset.grade)); if (sheetOpen()) $('editor').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+});
+
+// 색 추가: 색 고르기 ↔ hex 칸은 서로 따라간다. 이름은 사용자가 넣는다.
+$('seedPicker').addEventListener('input', (event) => { $('seedHex').value = event.target.value.toUpperCase(); $('seedHex').removeAttribute('aria-invalid'); });
+$('seedHex').addEventListener('input', (event) => {
+  const value = event.target.value.trim().replace(/^#?/, '#');
+  if (/^#[0-9a-f]{6}$/i.test(value)) $('seedPicker').value = value.toLowerCase();
+});
+$('familyForm').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const error = (field, text) => { $(field).setAttribute('aria-invalid', 'true'); $('familyError').textContent = text; $(field).focus(); };
+  ['seedHex', 'familyName'].forEach((id) => $(id).removeAttribute('aria-invalid'));
+  $('familyError').textContent = '';
+  const hex = $('seedHex').value.trim().replace(/^#?/, '#').toUpperCase();
+  if (!/^#[0-9A-F]{6}$/.test(hex)) return error('seedHex', TEXT.newColor.hexInvalid);
+  const name = cleanName($('familyName').value);
+  if (!name) return error('familyName', TEXT.newColor.nameMissing);
+  if (group().families.some((f) => f.name.toLowerCase() === name.toLowerCase())) return error('familyName', fill(TEXT.newColor.nameTaken, { name }));
+  group().families.push(familyFromSeed(name, hex));
+  $('familyName').value = '';
+  changed();
+  select(name, 50);
+  toast(fill(TEXT.newColor.added, { name, hex }));
+});
+
+$('chroma').addEventListener('input', (event) => slide(Number(event.target.value)));
+// 슬라이더 밖에서 놓아도 끝이 잡히도록 문서에서 받는다(미리보기가 없으면 아무 일도 안 함).
+document.addEventListener('pointerup', commitPreview);
+$('chroma').addEventListener('keyup', commitPreview);
+$('chroma').addEventListener('blur', commitPreview);
+$('chroma').addEventListener('pointercancel', () => { cancelPreview(); refresh(); });
+$('hexInput').addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); addHex(event.target.value); } });
+$('hexAdd').addEventListener('click', () => addHex($('hexInput').value));
+// 색 칩 누름 = 그 색 적용(슬라이더도 그 채도로 따라간다). 기본값 칩 · 비교 색 칩이 같은 동작.
+// 다시 그린 뒤에도 키보드 포커스가 같은 칩에 남게 한다.
+const applyChip = (change, kind, focusSelector) => {
+  if (!selected) return;
+  cancelPreview();
+  updateState(selected.family, selected.grade, change, kind);
+  refresh();
+  document.querySelector(focusSelector)?.focus();
+};
+$('stack').addEventListener('click', (event) => {
+  const slot = event.target.closest('[data-index]');
+  if (!slot) return;
+  const index = Number(slot.dataset.index);
+  applyChip((state) => { state.active = index; }, 'pick', `#stack [data-index="${index}"]`);
+});
+$('baseChip').addEventListener('click', (event) => {
+  if (!event.target.closest('[data-base]')) return;
+  applyChip((state) => { state.active = null; }, 'default', '#baseChip [data-base]');
+});
+// hex 밑줄 단추(편집 칸 머리 · 칩): 누르면 복사
+document.addEventListener('click', (event) => {
+  const link = event.target.closest('[data-copy]');
+  if (link) copy(link.dataset.copy);
+});
+$('clearPicks').addEventListener('click', () => {
+  if (!selected) return;
+  cancelPreview();
+  updateState(selected.family, selected.grade, (state) => { state.stack = []; state.active = null; }, 'clear');
+  refresh();
+});
+
+$('exportFormat').addEventListener('change', renderOutput);
+
+// ---- 변경 기록 바텀시트(직접 닫을 때까지 떠 있음 — 열어 둔 채 팔레트 · 편집을 계속 만진다) ----
+const sheet = $('logSheet');
+const sheetOpen = () => sheet.matches(':popover-open');
+const openSheet = () => {
+  if (sheetOpen()) return;
+  sheet.showPopover();
+  document.body.classList.add('sheet-open');
+  $('logToggle').setAttribute('aria-expanded', 'true');
+  $('logTitle').focus();
+};
+const closeSheet = () => {
+  if (!sheetOpen()) return;
+  sheet.hidePopover();
+  document.body.classList.remove('sheet-open');
+  $('logToggle').setAttribute('aria-expanded', 'false');
+  $('logToggle').focus();
+};
+$('logToggle').addEventListener('click', () => (sheetOpen() ? closeSheet() : openSheet()));
+$('logClose').addEventListener('click', closeSheet);
+// 기록 비우기: 변경 기록만. 바닥 페이지(그룹 · 팔레트 · 선택한 색 · 저장값)는 건드리지 않는다.
+$('logReset').addEventListener('click', () => {
+  if (!log.length) { toast(TEXT.log.resetNothing); return; }
+  if (!confirm(fill(TEXT.log.resetConfirm, { count: log.length }))) return;
+  log = [];
+  writeLog();
+  renderLog();
+  $('logTitle').focus();
+  toast(TEXT.log.resetDone);
+});
+document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && sheetOpen()) { event.preventDefault(); closeSheet(); } });
+// 기록 색 쓰기: 팔레트 배경 · 새 팔레트 색(팔레트 색 추가 칸) · 비교 색(고른 단계의 비교 색으로 추가 — hex 넣기와 같다)
+const useLogColor = (use, item) => {
+  const name = `${item.family}-${item.grade}`;
+  if (use === 'surface') { setBackground(item.to, name); toast(fill(TEXT.log.surfaceSet, { name, hex: item.to })); return; }
+  if (use === 'newColor') {
+    $('seedHex').value = item.to;
+    $('seedPicker').value = item.to.toLowerCase();
+    $('seedHex').removeAttribute('aria-invalid');
+    $('familyForm').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    $('familyName').focus();
+    toast(fill(TEXT.log.newColorSet, { hex: item.to }));
+    return;
+  }
+  if (use === 'compare') {
+    if (!selected) { toast(TEXT.log.compareNeedsStep); return; }
+    cancelPreview();
+    pushCandidate(selected.family, selected.grade, { hex: item.to }, 'fromLog');
+    refresh();
+    toast(fill(TEXT.log.compareAdded, { name: `${selected.family}-${selected.grade}`, hex: item.to }));
+    $('editor').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+};
+$('logList').addEventListener('click', (event) => {
+  const use = event.target.closest('[data-use]');
+  if (use) { const item = log[Number(use.dataset.i)]; if (item && !isMarker(item)) useLogColor(use.dataset.use, item); return; }
+  // 줄 누름 = 그 그룹 · 단계로 이동
+  const go = event.target.closest('[data-go]');
+  const item = go && log[Number(go.dataset.go)];
+  if (!item || !logReachable(item)) return;
+  if (group().id !== item.groupId) switchGroup(item.groupId);
+  if (selected?.family !== item.family || selected?.grade !== item.grade) select(item.family, item.grade);
+  $('editor').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+});
+$('saveWorkspace').addEventListener('click', save);
+$('clearStore').addEventListener('click', () => {
+  if (!confirm(TEXT.workspace.clearConfirm)) return;
+  try { localStorage.removeItem(STORE_KEY); } catch {}
+  // 변경 기록은 바닥 페이지(작업 공간)와 별개 — 여기서는 기록을 읽지도 쓰지도 않는다. 기록 비우기는 시트의 「기록 비우기」.
+  const current = workspace.activeGroup;
+  workspace = initialWorkspace();
+  // 보던 그룹이 처음 그룹(PRODUCTS 의 그룹 · 샘플)이면 그대로 둔다 — 그 기록이 계속 보이게.
+  if (workspace.groups.some((g) => g.id === current)) workspace.activeGroup = current;
+  savedSnapshot = JSON.stringify(workspace.groups);
+  cancelPreview();
+  renderTabs();
+  switchGroup(workspace.activeGroup);
+  toast(TEXT.workspace.cleared);
+});
+window.addEventListener('beforeunload', (event) => { if (isDirty()) { event.preventDefault(); event.returnValue = ''; } });
+
+/* 이름 줄 방식 이벤트(주석 — workspace 의 이름 줄 구간과 함께 되살린다)
+// 이름 줄: 본문 스크롤에 맞춰 scrollLeft 만 넣는다. 줄의 ✕ 는 그리드 안 원래 버튼을 누른 것처럼.
+document.querySelector('.palette-scroll').addEventListener('scroll', syncLanes, { passive: true });
+document.querySelector('.palette-frame').addEventListener('click', (event) => {
+  const remove = event.target.closest('.lane [data-remove]');
+  if (remove) [...$('families').querySelectorAll('[data-remove]')].find((b) => b.dataset.remove === remove.dataset.remove)?.click();
+});
+new ResizeObserver(() => buildLanes()).observe(document.querySelector('.palette-scroll'));
+*/
+
+// ---- 팔레트 바탕 고르기 ----
+const renderBackgroundControls = () => {
+  $('bgPicker').value = background.toLowerCase();
+  $('bgHex').value = background;
+  $('bgHex').removeAttribute('aria-invalid');
+  for (const button of document.querySelectorAll('[data-bg]')) button.setAttribute('aria-pressed', String(button.dataset.bg === background));
+};
+const setBackground = (hex, name = '') => {
+  background = hex.toUpperCase();
+  backgroundName = name;
+  if (background === WHITE && !name) delete backgrounds[group().id]; else backgrounds[group().id] = { hex: background, name };
+  writeBackgrounds();
+  renderBackgroundControls();
+  refresh();
+};
+$('bgPicker').addEventListener('input', (event) => setBackground(event.target.value));
+$('bgHex').addEventListener('change', (event) => {
+  const value = event.target.value.trim().replace(/^#?/, '#').toUpperCase();
+  if (/^#[0-9A-F]{6}$/.test(value)) setBackground(value); else event.target.setAttribute('aria-invalid', 'true');
+});
+for (const button of document.querySelectorAll('[data-bg]')) button.addEventListener('click', () => setBackground(button.dataset.bg));
+$('bgFromStep').addEventListener('click', () => selected && setBackground(colorOf(selected.family, selected.grade).hex, `${selected.family}-${selected.grade}`));
+renderBackgroundControls();
+
+renderTabs();
+switchGroup(group().id);
+</script>
+</body>
+</html>
