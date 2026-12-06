@@ -53,3 +53,24 @@ Git 담당이 역할·기존 정책·계획·훅 문서·Prettier를 읽기 전�
 - [필수 체크 문제 해결](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks)
 - [병합 방식과 장기 브랜치 squash의 제약](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/about-merge-methods-on-github)
 
+
+## 리뷰·승인·병합과 CI/CD의 연결 (재검토 반영)
+
+이 절은 앞선 계획의 승인 주체 누락을 보완한다. 책임과 승인 형식은 [PR 프로세스](pr-process.md)를 따른다.
+
+| 단계 | 실행 책임 | 통과 조건 | 실패·변경 시 |
+|---|---|---|---|
+| 품질 검증 | 코드 품질 담당 | 변경에 맞는 검사 계약과 해당 SHA 결과 | 수정 후 재검사 |
+| PR 종합 리뷰·승인 | 슈퍼바이저 | 요구사항·diff·품질·위험·복구 검토, head/base·방식에 묶인 명시 승인 | 수정 요청, 오래된 승인 재사용 금지 |
+| 병합 실행 | Git 담당 | 유효 승인 + 최신 required CI 성공 + 대화 해결 + 실제 base/head 일치 | 실패/누락/취소/불명확 상태에서 중단 |
+| main 검사·빌드 | Git 담당이 구성한 Actions | 실제 병합 SHA의 검사·빌드 성공 | 업로드·배포 중단 |
+| 운영 배포 | Git 담당이 구성한 Actions | main 전용 환경, 승인된 승격, 같은 SHA artifact | 이전 정상 artifact 유지 또는 승인된 복구 |
+| 배포 확인 | Git 담당 보고, 슈퍼바이저 확인 | URL·SHA·run·스모크·복구 근거 | 복구 판단 및 결과 기록 |
+
+현재 서버는 독립 에이전트 승인을 강제하지 못한다. 동일 계정의 역할 분리는 운영 절차다. 단독 운영 승인 0을 유지하고 stale GitHub approval 해제 설정을 켜되, 이를 독립 승인 요구로 설명하지 않는다. 지금 CI는 없다. 문서-only 면제는 슈퍼바이저의 명시 판정과 경로 확인이 필요하며 앱 변경에 확장하지 않는다.
+
+후속 구현에서 required `pr-policy`와 `ci-gate`를 실제 성공·실패 검증 후 등록하고 strict 최신 base 검증을 활성화한다. job 이름과 발행 App을 고정한다. 새 push/retarget/base 변경, 검사 재실행 실패, 새 미해결 의견은 병합 재검증 대상이다. 워크플로 변경 자체도 PR 리뷰 대상이며 PR 코드가 자체 승인 증거를 발행하게 하지 않는다. PR 코드 실행에는 읽기 권한만 사용한다.
+
+병합 실행기의 일반 CI 지원은 required check의 최신 실행·출처·head 또는 테스트 merge SHA, success만 인정, 실패/취소/누락/skip 판정, check 재실행을 검증한 뒤 추가한다. 현재 실행기는 required check가 있거나 문서-only가 아니면 fail closed한다. 존재하지 않는 체크를 먼저 필수 등록하지 않는다.
+
+main 승격 승인에는 배포 영향·정상 artifact·복구 근거를 포함한다. 수동 dispatch/이전 artifact 재배포도 Git 담당이 임의로 실행하지 않고 슈퍼바이저의 해당 SHA/artifact 승인과 main 환경 제한을 확인한다. 일상 PR/배포마다 사용자 재승인을 추가하지 않는다. 사용자 결정이 필요한 새 범위만 별도로 요청한다.
