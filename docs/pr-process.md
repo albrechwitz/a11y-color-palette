@@ -1,46 +1,59 @@
 # PR 운영 프로세스
 
-작성: 2026-12-06 · 대상: albrechwitz/a11y-color-palette
+작성·개정: 2026-12-06 · albrechwitz/a11y-color-palette
 
-## 목적과 적용 범위
+## 역할과 책임
 
-사용자가 선택한 `stage` 통합 → `main` 배포 구조를 적용한다. alpha는 기존 프로토타입 계열이며 PR 병합 대상으로 사용하지 않는다. 초기화는 PR 정책의 1회 부트스트랩 예외이며 생성 직후 보호 규칙을 적용한다. 이번 초기화는 alpha 기준 커밋에 이 문서와 PR 템플릿만 추가한 커밋으로 stage/main을 신설한다. 기존 로컬 chore/prettier-config의 미전송 변경은 포함하지 않는다. CI/CD 구축과 실제 배포는 후속 작업이다.
-
-## 기준
-
-| 브랜치 | 역할 | PR 경로와 병합 방식 |
+| 담당 | 책임 | 책임의 경계 |
 |---|---|---|
-| alpha | 기존 프로토타입 | PR 병합 금지. 기존 삭제 보호 유지 |
-| stage | 기본 브랜치, 개발 통합 | feat/*, fix/*, docs/*, chore/* → stage: squash |
-| main | 배포 기준 | 같은 저장소 stage → main: merge commit |
-| stage 동기화 | 승격 후 main의 병합 커밋 반영 | main → stage: merge commit |
+| Git 담당 | 작업 브랜치·커밋·PR 작성, 검사 결과 수집, 리뷰 요청, 승인 확인 후 병합 실행·결과 기록 | 자신의 PR을 단독 승인하지 않는다 |
+| 코드 품질 담당 | 변경에 필요한 검사 계약과 포맷·린트·테스트 등 품질 근거 제공 | 최종 PR 리뷰·승인·병합 책임은 없다 |
+| 슈퍼바이저 | diff·사용자 지시 준수·품질 근거·위험·복구를 종합 리뷰하고 승인 또는 수정 요청 | CI 성공이나 Git 담당의 확인을 승인으로 간주하지 않는다 |
+| 사용자 | 범위 밖 정책·제품 선택 등 별도 결정이 필요한 사항 판단 | 일상 PR마다 사용자 재승인을 요구하지 않는다 |
 
-작업 브랜치는 최신 stage에서 분기한다. PR 제목과 squash 커밋은 `type(scope): 변경 내용` 형식으로 작성한다. 승격 제목은 `chore(release): stage 승격`, 역동기화는 `chore(sync): main 동기화`를 사용한다. 장기 브랜치 간 squash/rebase는 피한다. main에만 변경이 생기거나 이력 동기화가 필요할 때 main → stage를 merge commit으로 동기화한다. 매 승격 직후 왕복 PR을 의무화하지 않는다. 작업 브랜치만 병합 후 수동 삭제한다. alpha/stage/main은 삭제하지 않는다.
+슈퍼바이저가 직접 작성한 정책 변경은 Git 담당의 독립 검토를 받으며, 검토 의견을 해결한 뒤 슈퍼바이저가 근거와 함께 최종 판단한다. 이는 같은 계정 안에서의 운영상 책임 분리이며 별도 GitHub 사용자 승인과 다르다.
 
-## 절차와 협업
+## 브랜치와 병합 방식
 
-1. 최신 stage에서 작업 브랜치를 만들고 작은 단위로 커밋한다.
-2. Draft PR의 base가 stage인지 확인하고 목적, 변경, 검증, 복구 방법을 템플릿에 기록한다.
-3. 코드 품질 담당은 변경에 맞는 검증을 수행하고 Git 담당은 base/head, 변경 범위, 커밋과 검증 증거를 교차 확인한다.
-4. 검토 의견을 처리하고 Ready로 전환한다. 소유자는 diff와 검증 결과를 읽은 후 지정 방식으로 병합한다.
-5. 배포 후보가 준비되면 같은 저장소 stage → main PR을 만든다. 포함 PR, 검증 SHA, 배포 영향, 이전 정상 버전을 기록한다. stage에 커밋이 추가되면 후보 SHA를 갱신하고 다시 검증한다.
-6. main 승격은 merge commit으로 처리한다. 향후 CD를 활성화하면 main의 실제 병합 커밋을 재검사·빌드하고 그 artifact만 배포한다. PR artifact를 운영에 바로 배포하지 않는다.
-7. 필요한 main → stage 동기화 PR은 merge commit으로 처리한다. 긴급 수정도 fix/* → stage → main 경로를 따른다. main에 직접 push하지 않는다.
+- 기본·통합 브랜치: stage. 작업 브랜치는 최신 stage에서 분기한다.
+- feat/*, fix/*, docs/*, chore/* → stage: squash. PR 제목은 `type(scope): 변경 내용`.
+- 같은 저장소 stage → main: merge commit. 제목은 `chore(release): stage 승격`.
+- 필요한 main → stage 동기화: merge commit. 매 승격 직후 왕복 PR을 의무화하지 않는다.
+- alpha: PR 병합·삭제 금지. 기존 프로토타입 태그를 이동하지 않는다.
+- 긴급 수정·revert도 작업 → stage → main 경로를 따른다. 장기 브랜치 간 squash/rebase와 직접 push는 사용하지 않는다.
+- 초기 main/stage 생성은 1회 부트스트랩이었다. 초기 커밋에는 PR·CI/CD 계획 문서와 PR 템플릿만 추가했다. 로컬 미전송 Prettier 커밋은 별개다.
 
-## 서버 보호와 수동 검토의 경계
+## 리뷰·승인·병합 절차
 
-stage/main: PR 필수, 대화 해결 필수, 삭제·강제 갱신 금지, 우회 계정 없음. main은 merge commit만, stage는 squash와 merge commit을 허용한다. 선형 이력 요구는 켜지 않는다. 저장소에서는 squash와 merge commit을 허용하고 rebase 및 자동 병합은 끈다. 장기 stage 보호를 위해 자동 브랜치 삭제를 끈다.
+1. Git 담당은 Draft PR에 목적, 변경 범위, 검사 결과, 미실행 이유, 복구 방법을 적는다.
+2. 코드 품질 담당은 필요한 검사와 결과를 제공한다. 문서만 바뀌면 앱 테스트 생략 사유를 명시한다. 없는 lint/build/CI를 성공으로 기록하지 않는다.
+3. 슈퍼바이저는 실제 diff 및 검증 근거를 검토하고 승인 또는 수정 요청을 기록한다. Git 담당의 교차 검토는 이 판단의 근거다.
+4. 승인은 repo·PR 번호·base ref/SHA·head ref/SHA·병합 방식·검증 근거·판정·승인 주체·시각에 결부한다. 승인 기록을 PR에도 남긴다. 실행기에 전달하는 로컬 승인 JSON의 유효기간은 24시간이며 만료 시 재검토한다. 철회·수정 요청 시 Git 담당은 해당 승인 파일을 사용하지 않도록 폐기하고 새 판단을 요청한다. 단순 체크박스/Ready/라벨은 승인 증거가 아니다.
+5. head/base SHA, 대상 브랜치, 병합 방식, 검사 결과가 바뀌거나 새로운 미해결 의견이 생기면 재검토한다. 이전 승인 파일을 편집해 최신 SHA로 바꾸는 것으로 재승인을 대신하지 않는다.
+6. Git 담당은 병합 직전 실제 API 상태(open/non-draft, base/head, 충돌, 미해결 의견/변경 요청, 검증 결과)를 재조회한다. 실행기는 reviewThreads와 CHANGES_REQUESTED를 검사하며 일반 PR 댓글의 새 이의 제기 의미는 자동 해석하지 않으므로 슈퍼바이저와 Git 담당이 댓글도 직접 읽는다. 승인된 head SHA를 merge API의 sha로 전달한다. 서버 규칙 실패나 불명 상태는 중단하고 원인을 해결한다. 보호 규칙을 끄거나 우회하지 않는다.
+7. 병합 SHA·사용 방식·승인 근거를 기록한다. main 승격 승인은 해당 후보의 배포 승인도 포함하되 배포 영향과 복구 근거를 명시한다. CD가 구축되기 전 main 병합만으로 배포가 일어나지는 않는다.
 
-현재 협업자는 소유자 1명이므로 필수 승인 수는 0이다. 에이전트 교차 검증은 GitHub의 독립 승인 1명으로 계산하지 않는다. 별도 리뷰어 확보 후 승인 1명과 stale approval 해제를 함께 도입한다.
+## 현재 설정과 강제 범위
 
-아직 CI가 없으므로 필수 상태 체크는 없다. 이는 검사 통과를 서버가 보장한다는 뜻이 아니다. main의 head가 같은 저장소 stage인지, stage의 merge commit이 main 동기화용인지, 제목 형식과 테스트 증거는 현재 수동 확인한다. 후속 pr-policy 체크로 자동화한다. 기본 브랜치 stage로 인해 GitHub PR의 기본 base가 stage가 된다.
+stage/main에는 PR·대화 해결 필수, 삭제·강제 갱신 금지, 우회 계정 없음이 적용된다. main은 merge commit, stage는 squash/merge 허용이다. 자동 병합·rebase·자동 브랜치 삭제는 꺼 둔다. 새 커밋이 올라오면 기존 GitHub 리뷰 승인을 해제하도록 설정한다.
 
-alpha의 서버 규칙은 deletion만 보호한다. alpha PR 병합 금지는 운영 정책과 기존 하네스 훅의 범위이며 서버에서 완전 강제된 상태가 아니다. 기존 훅은 비-alpha 병합까지 보수적으로 차단할 수 있으므로 실제 base를 안전하게 확인하는 보완과 회귀 검증이 필요하다. 차단을 임의 우회하지 않는다.
+협업자는 같은 GitHub 계정 1개이므로 필수 승인 수 0을 유지한다. `CODEOWNERS`에 자기 계정을 넣거나 같은 계정 코멘트·체크를 추가해도 독립 승인 강제가 되지 않는다. 별도 리뷰어/권한 분리된 App 도입은 후속 정책 결정이며 이번 작업에서 계정·토큰 권한을 확대하지 않는다.
 
-## 근거와 개정
+현재 CI와 required status check는 없다. 현재 안전 병합 실행기는 명시적으로 승인된 문서-only 변경만 처리한다. 그 밖의 변경과 필수 체크가 생긴 경우에는 지원을 구현·검증할 때까지 중단한다. 실행기 면제 경로는 `docs/**/*.md`와 `.github/pull_request_template.md`로 한정하며 변경 경로·검토 근거를 확인한다. 숨은 GitHub CODEOWNERS 등 정책 파일은 포함하지 않는다.
 
-2026-12-06 사용자 선택: stage 통합 → main 배포. 기존 alpha와 Step.lv.0-HTML-prototype 태그를 보존한다. 이 문서의 새로운 브랜치·메시지·병합 규칙은 이번 PR 프로세스 구성에서 채택했다.
+프로젝트 관리 영역의 `automation/git/merge-approved-pr.ps1`을 Git 담당의 공식 병합 경로로 사용한다. 기존 raw gh/REST 차단 훅을 끄지 않는다. 실행기는 실제 원격 상태를 확인하며 호출자가 제공한 base 문자열만 신뢰하지 않는다. 하네스 훅의 신뢰/로딩을 완료했다고 주장하지 않는다.
 
-- [GitHub 병합 방식](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/about-merge-methods-on-github)
-- [CI/CD 도입 계획](ci-cd-plan.md)
+이 실행기는 계정 권한을 분리하는 보안 경계가 아니다. 같은 계정 사용자가 파일을 위조하거나 GitHub UI로 직접 병합하는 것을 막지 못한다. head SHA는 API가 비교하지만 base SHA와 승인 증거는 원자적 비교가 아니므로 직전 재조회 후에도 경합 가능성이 남는다. 향후 strict 필수 체크로 보강한다.
+
+## CI/CD 연결 조건
+
+품질 근거 + 최신 필수 CI 성공 + 슈퍼바이저 승인 + 미해결 의견 없음 + 병합 직전 SHA 일치가 모두 필요하다. CI 성공은 승인 자체가 아니다. 미구현 CI는 문서-only 면제 외 일반 변경의 통과 근거가 아니다.
+
+main에서는 실제 병합 커밋을 다시 검사·빌드하고 그 산출물만 main 전용 환경으로 배포한다. 실패/취소/누락 검사는 배포를 막는다. 배포 후 URL·SHA·run·스모크·복구 결과는 Git 담당이 보고하고 슈퍼바이저가 확인한다. [상세 CI/CD 계획](ci-cd-plan.md).
+
+## 근거
+
+- [GitHub PR 병합 API](https://docs.github.com/en/rest/pulls/pulls#merge-a-pull-request)
+- [보호 브랜치의 리뷰와 체크](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)
+
 
