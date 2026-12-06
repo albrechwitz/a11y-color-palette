@@ -28,9 +28,9 @@
 1. Git 담당은 Draft PR에 목적, 변경 범위, 검사 결과, 미실행 이유, 복구 방법을 적는다.
 2. 코드 품질 담당은 필요한 검사와 결과를 제공한다. 문서만 바뀌면 앱 테스트 생략 사유를 명시한다. 없는 lint/build/CI를 성공으로 기록하지 않는다.
 3. 슈퍼바이저는 실제 diff 및 검증 근거를 검토하고 승인 또는 수정 요청을 기록한다. Git 담당의 교차 검토는 이 판단의 근거다.
-4. 승인은 repo·PR 번호·base ref/SHA·head ref/SHA·병합 방식·검증 근거·판정·승인 주체·시각에 결부한다. 승인 기록을 PR에도 남긴다. 단순 체크박스/Ready/라벨은 승인 증거가 아니다.
+4. 승인은 repo·PR 번호·base ref/SHA·head ref/SHA·병합 방식·검증 근거·판정·승인 주체·시각에 결부한다. 승인 기록을 PR에도 남긴다. 실행기에 전달하는 로컬 승인 JSON의 유효기간은 24시간이며 만료 시 재검토한다. 철회·수정 요청 시 Git 담당은 해당 승인 파일을 사용하지 않도록 폐기하고 새 판단을 요청한다. 단순 체크박스/Ready/라벨은 승인 증거가 아니다.
 5. head/base SHA, 대상 브랜치, 병합 방식, 검사 결과가 바뀌거나 새로운 미해결 의견이 생기면 재검토한다. 이전 승인 파일을 편집해 최신 SHA로 바꾸는 것으로 재승인을 대신하지 않는다.
-6. Git 담당은 병합 직전 실제 API 상태(open/non-draft, base/head, 충돌, 미해결 의견/변경 요청, 검증 결과)를 재조회한다. 승인된 head SHA를 merge API의 sha로 전달한다. 서버 규칙 실패나 불명 상태는 중단하고 원인을 해결한다. 보호 규칙을 끄거나 우회하지 않는다.
+6. Git 담당은 병합 직전 실제 API 상태(open/non-draft, base/head, 충돌, 미해결 의견/변경 요청, 검증 결과)를 재조회한다. 실행기는 reviewThreads와 CHANGES_REQUESTED를 검사하며 일반 PR 댓글의 새 이의 제기 의미는 자동 해석하지 않으므로 슈퍼바이저와 Git 담당이 댓글도 직접 읽는다. 승인된 head SHA를 merge API의 sha로 전달한다. 서버 규칙 실패나 불명 상태는 중단하고 원인을 해결한다. 보호 규칙을 끄거나 우회하지 않는다.
 7. 병합 SHA·사용 방식·승인 근거를 기록한다. main 승격 승인은 해당 후보의 배포 승인도 포함하되 배포 영향과 복구 근거를 명시한다. CD가 구축되기 전 main 병합만으로 배포가 일어나지는 않는다.
 
 ## 현재 설정과 강제 범위
@@ -39,7 +39,7 @@ stage/main에는 PR·대화 해결 필수, 삭제·강제 갱신 금지, 우회 
 
 협업자는 같은 GitHub 계정 1개이므로 필수 승인 수 0을 유지한다. `CODEOWNERS`에 자기 계정을 넣거나 같은 계정 코멘트·체크를 추가해도 독립 승인 강제가 되지 않는다. 별도 리뷰어/권한 분리된 App 도입은 후속 정책 결정이며 이번 작업에서 계정·토큰 권한을 확대하지 않는다.
 
-현재 CI와 required status check는 없다. 현재 안전 병합 실행기는 명시적으로 승인된 문서-only 변경만 처리한다. 그 밖의 변경과 필수 체크가 생긴 경우에는 지원을 구현·검증할 때까지 중단한다. 문서-only 면제는 `.md` 파일만 해당하며 변경 경로·검토 근거를 확인한다. 숨은 GitHub CODEOWNERS 등 정책 파일은 포함하지 않는다.
+현재 CI와 required status check는 없다. 현재 안전 병합 실행기는 명시적으로 승인된 문서-only 변경만 처리한다. 그 밖의 변경과 필수 체크가 생긴 경우에는 지원을 구현·검증할 때까지 중단한다. 실행기 면제 경로는 `docs/**/*.md`와 `.github/pull_request_template.md`로 한정하며 변경 경로·검토 근거를 확인한다. 숨은 GitHub CODEOWNERS 등 정책 파일은 포함하지 않는다.
 
 프로젝트 관리 영역의 `automation/git/merge-approved-pr.ps1`을 Git 담당의 공식 병합 경로로 사용한다. 기존 raw gh/REST 차단 훅을 끄지 않는다. 실행기는 실제 원격 상태를 확인하며 호출자가 제공한 base 문자열만 신뢰하지 않는다. 하네스 훅의 신뢰/로딩을 완료했다고 주장하지 않는다.
 
@@ -55,3 +55,5 @@ main에서는 실제 병합 커밋을 다시 검사·빌드하고 그 산출물�
 
 - [GitHub PR 병합 API](https://docs.github.com/en/rest/pulls/pulls#merge-a-pull-request)
 - [보호 브랜치의 리뷰와 체크](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)
+
+
