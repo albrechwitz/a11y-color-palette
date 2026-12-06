@@ -4,7 +4,7 @@
 
 ## 목적과 적용 범위
 
-사용자가 선택한 `stage` 통합 → `main` 배포 구조를 적용한다. alpha는 기존 프로토타입 계열이며 PR 병합 대상으로 사용하지 않는다. 초기화는 PR 정책의 1회 부트스트랩 예외이며 생성 직후 보호 규칙을 적용한다. 이번 초기화는 alpha 기준 커밋에 이 문서와 PR 템플릿만 추가한 커밋으로 stage/main을 신설한다. 기존 로컬 chore/prettier-config의 미전송 변경은 포함하지 않는다. CI/CD 구축과 실제 배포는 후속 작업이다.
+사용자가 선택한 `stage` 통합 → `main` 배포 구조를 적용한다. alpha는 기존 프로토타입 계열이며 PR 병합 대상으로 사용하지 않는다. 초기화는 PR 정책의 1회 부트스트랩 예외이며 생성 직후 보호 규칙을 적용한다. 이번 초기화는 alpha 기준 커밋에 PR·CI/CD 계획 문서와 PR 템플릿만 추가한 커밋으로 stage/main을 신설한다. 기존 로컬 chore/prettier-config의 미전송 변경은 포함하지 않는다. CI/CD 구축과 실제 배포는 후속 작업이다.
 
 ## 기준
 
@@ -43,4 +43,5 @@ alpha의 서버 규칙은 deletion만 보호한다. alpha PR 병합 금지는 �
 
 - [GitHub 병합 방식](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/about-merge-methods-on-github)
 - [CI/CD 도입 계획](ci-cd-plan.md)
+
 

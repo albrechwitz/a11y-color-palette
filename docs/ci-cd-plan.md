@@ -8,7 +8,7 @@ Git 담당 독립 검토와 슈퍼바이저 검토는 GitHub Actions 검사·빌
 
 ## 현재 조건
 
-원격 확인: alpha만 존재, workflow 0개, has_pages=false, Pages API 404, 소유자 단독 운영. 로컬은 HTML 두 개와 README, 별도 작업 브랜치의 Prettier 설정이 있다. package.json/lockfile/lint/build 계약이 없다. 스택은 미정이다. 현재 Prettier는 4칸·JS semi false·Markdown 제외이며 과거 중간안을 재채택하지 않는다.
+구성 전 원격 확인: alpha만 존재, workflow 0개, has_pages=false, Pages API 404, 소유자 단독 운영. 구성 후 stage/main을 신설하고 기본 브랜치를 stage로 변경했다. CI/CD 미구현 상태는 동일하다. 로컬은 HTML 두 개와 README, 별도 작업 브랜치의 Prettier 설정이 있다. package.json/lockfile/lint/build 계약이 없다. 스택은 미정이다. 현재 Prettier는 4칸·JS semi false·Markdown 제외이며 과거 중간안을 재채택하지 않는다.
 
 ## 실행 순서
 
@@ -52,3 +52,4 @@ Git 담당이 역할·기존 정책·계획·훅 문서·Prettier를 읽기 전�
 - [GitHub Pages 사용자 정의 workflow](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
 - [필수 체크 문제 해결](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks)
 - [병합 방식과 장기 브랜치 squash의 제약](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/about-merge-methods-on-github)
+
